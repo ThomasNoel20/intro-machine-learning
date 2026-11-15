@@ -22,14 +22,14 @@ FIXED_COMPLEXITY = {"mlp": 10, "knn": 15, "tree": 6}   # values from 2.3, used f
 N_TRAIN_VALUES = [50, 100, 250, 500, 1000, 2000]
 BETA_VALUES = [0.5, 1.0, 2.0, 5.0, 10.0, 20.0]
 
-TITLES = {"mlp": "Réseau de neurones", "knn": "kNN", "tree": "Arbre de décision"}
-COMPLEXITY_LABELS = {"mlp": "Nombre de neurones", "knn": "k", "tree": "Profondeur maximale"}
+TITLES = {"mlp": "Neural network", "knn": "kNN", "tree": "Decision tree"}
+COMPLEXITY_LABELS = {"mlp": "Number of neurons", "knn": "k", "tree": "Maximum depth"}
 
 # (key in the results, legend, color, line style)
 CURVES = [
-    ("expected_error", "Erreur attendue", "black", "-"),
-    ("residual_error", "Erreur résiduelle", "gray", "--"),
-    ("squared_bias", "Biais$^2$", "tab:blue", "-"),
+    ("expected_error", "Expected error", "black", "-"),
+    ("residual_error", "Residual error", "gray", "--"),
+    ("squared_bias", "Squared bias", "tab:blue", "-"),
     ("variance", "Variance", "tab:red", "-"),
 ]
 
@@ -84,17 +84,17 @@ def main():
 
         figure, axes = plt.subplots(1, 3, figsize=(15, 4), sharey=True)
 
-        title_complexity = f"Complexité (N = {DEFAULT_N_TRAIN}, $\\beta$ = {DEFAULT_BETA})"
+        title_complexity = f"Complexity (N = {DEFAULT_N_TRAIN}, $\\beta$ = {DEFAULT_BETA})"
         log_x_complexity = method != "tree"
         plot_curves(axes[0], rows_complexity, "complexity", label, title_complexity, log_x=log_x_complexity)
 
-        title_n = f"Taille N ({label.lower()} = {fixed}, $\\beta$ = {DEFAULT_BETA})"
-        plot_curves(axes[1], rows_n, "n_train", "Taille N de l'échantillon", title_n)
+        title_n = f"Sample size N ({label.lower()} = {fixed}, $\\beta$ = {DEFAULT_BETA})"
+        plot_curves(axes[1], rows_n, "n_train", "Learning sample size N", title_n)
 
-        title_beta = f"Bruit $\\beta$ ({label.lower()} = {fixed}, N = {DEFAULT_N_TRAIN})"
-        plot_curves(axes[2], rows_beta, "beta", "Niveau de bruit $\\beta$", title_beta)
+        title_beta = f"Noise level $\\beta$ ({label.lower()} = {fixed}, N = {DEFAULT_N_TRAIN})"
+        plot_curves(axes[2], rows_beta, "beta", "Noise level $\\beta$", title_beta)
 
-        axes[0].set_ylabel("Valeur moyenne sur $[-1,1]^2$")
+        axes[0].set_ylabel("Mean value over $[-1,1]^2$")
         axes[0].legend(fontsize=8)
         figure.suptitle(TITLES[method])
         figure.tight_layout()

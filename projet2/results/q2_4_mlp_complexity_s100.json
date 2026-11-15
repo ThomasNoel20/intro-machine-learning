@@ -5,9 +5,9 @@
   "n_train": 250,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.06113328160232262,
-  "variance": 0.023743908361389128,
-  "expected_error": 0.1625040461415979
+  "squared_bias": 0.06113328244376165,
+  "variance": 0.02374390749362698,
+  "expected_error": 0.1625040461152748
  },
  {
   "method": "mlp",
@@ -15,9 +15,9 @@
   "n_train": 250,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.045375564258829756,
-  "variance": 0.020731013735156692,
-  "expected_error": 0.1437334341718726
+  "squared_bias": 0.045376167323866776,
+  "variance": 0.020732923069235635,
+  "expected_error": 0.14373594657098857
  },
  {
   "method": "mlp",
@@ -25,9 +25,9 @@
   "n_train": 250,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.025749992552128127,
-  "variance": 0.01665396224782064,
-  "expected_error": 0.1200308109778349
+  "squared_bias": 0.025693686025620447,
+  "variance": 0.016688146835194147,
+  "expected_error": 0.12000868903870072
  },
  {
   "method": "mlp",
@@ -35,9 +35,9 @@
   "n_train": 250,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.00838862792494423,
-  "variance": 0.02034985338402449,
-  "expected_error": 0.10636533748685485
+  "squared_bias": 0.00839300632614533,
+  "variance": 0.020388047559141656,
+  "expected_error": 0.10640791006317313
  },
  {
   "method": "mlp",
@@ -45,9 +45,9 @@
   "n_train": 250,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.00042081846244323805,
-  "variance": 0.014315614742628456,
-  "expected_error": 0.09236328938295785
+  "squared_bias": 0.00042334209452639127,
+  "variance": 0.014515535882329766,
+  "expected_error": 0.09256573415474229
  },
  {
   "method": "mlp",
@@ -55,9 +55,9 @@
   "n_train": 250,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.0004343521312543942,
-  "variance": 0.020380200685225853,
-  "expected_error": 0.09844140899436639
+  "squared_bias": 0.0004032568186540143,
+  "variance": 0.020825919136317275,
+  "expected_error": 0.09885603213285744
  },
  {
   "method": "mlp",
@@ -65,8 +65,8 @@
   "n_train": 250,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.0007909002610942446,
-  "variance": 0.046696927206042196,
-  "expected_error": 0.1251146836450226
+  "squared_bias": 0.0007111947006657536,
+  "variance": 0.04798123330936638,
+  "expected_error": 0.12631928418791827
  }
 ]

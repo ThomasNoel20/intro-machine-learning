@@ -16,8 +16,8 @@ N_SAMPLES = 200
 POINTS_PER_AXIS = 60
 
 CONFIGURATIONS = {"mlp": 10, "knn": 15, "tree": 6}
-TITLES = {"mlp": "Réseau de neurones", "knn": "kNN", "tree": "Arbre de décision"}
-PARAMETER_LABELS = {"mlp": "neurones", "knn": "k", "tree": "profondeur max"}
+TITLES = {"mlp": "Neural network", "knn": "kNN", "tree": "Decision tree"}
+PARAMETER_LABELS = {"mlp": "neurons", "knn": "k", "tree": "max depth"}
 
 FIGURES_DIR = Path(__file__).resolve().parent.parent / "figures"
 
@@ -43,7 +43,7 @@ def main():
     # Bias and variance estimation for each method.
     results = {}
     for method, complexity in CONFIGURATIONS.items():
-        print(f"Estimation : {method} ({PARAMETER_LABELS[method]} = {complexity})")
+        print(f"Estimating: {method} ({PARAMETER_LABELS[method]} = {complexity})")
         make_model = get_factory(method, complexity)
         results[method] = estimate_bias_variance(make_model, X_grid, n_samples=N_SAMPLES, n_train=N_TRAIN, beta=BETA)
 
@@ -56,9 +56,9 @@ def main():
 
     # (key in the result, title, max value of the scale, colormap)
     panels = [
-        ("bayes_model", "Modèle de Bayes", 1, "coolwarm"),
-        ("mean_prediction", "Modèle moyen", 1, "coolwarm"),
-        ("squared_bias", "Biais$^2$", vmax_bias, "viridis"),
+        ("bayes_model", "Bayes model", 1, "coolwarm"),
+        ("mean_prediction", "Average model", 1, "coolwarm"),
+        ("squared_bias", "Squared bias", vmax_bias, "viridis"),
         ("variance", "Variance", vmax_variance, "viridis"),
     ]
 
@@ -77,14 +77,14 @@ def main():
         figure.savefig(FIGURES_DIR / f"q2_3_{method}.pdf")
         plt.close(figure)
 
-    print("\nMoyennes sur [-1, 1]^2")
+    print("\nMeans over [-1, 1]^2")
     for method, result in results.items():
         means = mean_over_input_space(result)
         print(f"{method:5s}"
-              f" bruit={means['residual_error']:.4f}"
-              f" biais2={means['squared_bias']:.4f}"
+              f" noise={means['residual_error']:.4f}"
+              f" bias2={means['squared_bias']:.4f}"
               f" variance={means['variance']:.4f}"
-              f" erreur={means['expected_error']:.4f}")
+              f" error={means['expected_error']:.4f}")
 
 
 if __name__ == "__main__":

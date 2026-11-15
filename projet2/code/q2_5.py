@@ -27,13 +27,13 @@ def plot_loglog_with_slope(axis, x_values, y_values, x_label, y_label):
     coefficients = np.polyfit(log_x, log_y, 1)
     slope = coefficients[0]
 
-    axis.loglog(x_values, y_values, "o-", label=f"pente (log-log) = {slope:.2f}")
+    axis.loglog(x_values, y_values, "o-", label=f"log-log slope = {slope:.2f}")
     axis.set_xlabel(x_label)
     axis.set_ylabel(y_label)
     axis.legend()
     axis.grid(alpha=0.3, which="both")
 
-    print(f"{y_label} en fonction de {x_label} : pente log-log = {slope:.3f}")
+    print(f"{y_label} as a function of {x_label}: log-log slope = {slope:.3f}")
 
 
 def analyse(rows, group_key, group_values, group_label, file_name):
@@ -65,17 +65,17 @@ def analyse(rows, group_key, group_values, group_label, file_name):
     axes[0].set_xscale("log")
     axes[0].set_yscale("log")
     axes[0].set_xlabel("k")
-    axes[0].set_ylabel("Erreur excédentaire (biais$^2$ + variance)")
+    axes[0].set_ylabel("Excess error (squared bias + variance)")
     axes[0].legend(fontsize=8)
     axes[0].grid(alpha=0.3)
 
     plot_loglog_with_slope(axes[1], group_values, optimal_k, group_label, "$k^*$")
-    plot_loglog_with_slope(axes[2], group_values, optimal_excess, group_label, "Erreur excédentaire en $k^*$")
+    plot_loglog_with_slope(axes[2], group_values, optimal_excess, group_label, "Excess error at $k^*$")
 
     rounded_excess = []
     for value in optimal_excess:
         rounded_excess.append(round(value, 4))
-    print(f"{group_label} | k* = {optimal_k} | erreur excédentaire = {rounded_excess}")
+    print(f"{group_label} | k* = {optimal_k} | excess error = {rounded_excess}")
 
     figure.tight_layout()
     figure.savefig(FIGURES_DIR / file_name)

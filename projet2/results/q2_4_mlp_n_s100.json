@@ -5,9 +5,9 @@
   "n_train": 50,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.005977107620092097,
-  "variance": 0.06864088195313245,
-  "expected_error": 0.1522448457511107
+  "squared_bias": 0.005689014931372833,
+  "variance": 0.06859241448248184,
+  "expected_error": 0.15190828559174083
  },
  {
   "method": "mlp",
@@ -15,9 +15,9 @@
   "n_train": 100,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.0019386758303035004,
-  "variance": 0.042349239810781425,
-  "expected_error": 0.12191477181897108
+  "squared_bias": 0.002007997849477778,
+  "variance": 0.042173430425001414,
+  "expected_error": 0.12180828445236531
  },
  {
   "method": "mlp",
@@ -25,9 +25,9 @@
   "n_train": 250,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.00042081846244323805,
-  "variance": 0.014315614742628456,
-  "expected_error": 0.09236328938295785
+  "squared_bias": 0.00042334209452639127,
+  "variance": 0.014515535882329766,
+  "expected_error": 0.09256573415474229
  },
  {
   "method": "mlp",
@@ -35,9 +35,9 @@
   "n_train": 500,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.00036807497985397967,
-  "variance": 0.008603025813147702,
-  "expected_error": 0.08659795697088782
+  "squared_bias": 0.00037128846154105673,
+  "variance": 0.008507093649962308,
+  "expected_error": 0.08650523828938951
  },
  {
   "method": "mlp",
@@ -45,9 +45,9 @@
   "n_train": 1000,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.0003047514357935698,
-  "variance": 0.004651347339032091,
-  "expected_error": 0.08258295495271181
+  "squared_bias": 0.0003095163088092838,
+  "variance": 0.0046390504287486325,
+  "expected_error": 0.08257542291544405
  },
  {
   "method": "mlp",
@@ -55,8 +55,8 @@
   "n_train": 2000,
   "beta": 5.0,
   "residual_error": 0.07762685617788614,
-  "squared_bias": 0.0003219863219541814,
-  "variance": 0.003830617653398086,
-  "expected_error": 0.0817794601532384
+  "squared_bias": 0.0003341779778242656,
+  "variance": 0.0039573559662313814,
+  "expected_error": 0.0819183901219418
  }
 ]

@@ -27,8 +27,8 @@ def run_sweep(cache_name, method, configurations, X_test, n_samples):
         rows.append(row)
 
         print(f"  {method} c={complexity} N={n_train} beta={beta}"
-              f" -> erreur={row['expected_error']:.4f}"
-              f" biais2={row['squared_bias']:.4f}"
+              f" -> error={row['expected_error']:.4f}"
+              f" bias2={row['squared_bias']:.4f}"
               f" var={row['variance']:.4f}", flush=True)
 
     cache_path.write_text(json.dumps(rows, indent=1))

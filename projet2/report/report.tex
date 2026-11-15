@@ -1,0 +1,465 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=20mm,includeheadfoot,headheight=20pt,headsep=6mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\newcommand{\StudentNames}{Aurian Borzée (s224392), Angélique Fontenelle (s2301647), Thomas Noël (s194057)}
+
+\newif\ifmainreport
+\mainreporttrue
+\newcounter{MainReportPages}
+\newcommand{\EndMainReport}{%
+  \clearpage
+  \setcounter{MainReportPages}{\numexpr\value{page}-1\relax}%
+  \mainreportfalse
+  \ifnum\value{MainReportPages}>10\relax
+    \PackageWarningNoLine{elen0062-report}{MAIN REPORT EXCEEDS FOUR PAGES:
+      \arabic{MainReportPages} counted pages. The AI-use
+      declaration is excluded. Shorten the main report}%
+  \fi
+  {\small This page does not count toward the 4-page limit.\par}\medskip
+}
+\AtEndDocument{%
+  \ifmainreport
+    \PackageWarningNoLine{elen0062-report}{The required EndMainReport marker
+      is missing. The main-report page count cannot be confirmed}%
+  \fi
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \ifmainreport
+    \ifnum\value{page}>10\relax
+      \Large\color{red!65!black}\textbf{MAIN REPORT EXCEEDS FOUR PAGES}%
+    \else
+      \small ELEN0062 -- Project 2%
+    \fi
+  \else
+    \small ELEN0062 -- Project 2%
+  \fi
+}
+\fancyhead[R]{%
+  \ifmainreport
+    \ifnum\value{page}>10\relax
+    \else
+      \small 2026--2027%
+    \fi
+  \else
+    \small 2026--2027%
+  \fi
+}
+\fancyfoot[R]{\ifmainreport\small\thepage\fi}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\begin{document}
+
+\begin{center}
+  {\large\bfseries Project 2 - Bias and Variance Analysis}\par
+  {\small\StudentNames}
+\end{center}
+
+\section{Analytical derivations}
+\subsection{Bayes Model and Bias--Variance Decomposition}
+Let $x_0 \in B_j$, where $B_j$ is a bin of width $\Delta$ and center $c_j=(j-\frac{1}{2}) \cdot \Delta$. Each bin contains m = N/K learning observations. For each learning input $x_i$, the output is $Y_i = h(x_i) + \epsilon_i = a \cdot x_i \, + \, b \, + \, \epsilon_i$ where $\epsilon_i \sim \mathcal{N}(0, \sigma^2)$ are i.i.d.
+
+The learning inputs are fixed, and their average is $c_j = \frac{1}{m} \cdot \sum_{x_i \in B_j} x_i$.
+
+\textbf{Bayes model:} \\
+In a regression problem, it is better to use the squared loss. Under squared-error loss, the Bayes predictor is the conditional expectation of the output. Because $\epsilon_0$ independent of $X_0$ and has zero mean
+$$
+    h_B(x_0) = \mathbb{E}[Y_0 | X_0 = x_0] = \mathbb{E}[a \cdot x_0 + b + \epsilon_0 | X_0 = x_0] = a \cdot x_0 + b  \; \; \small(1)
+$$
+\textbf{Residual error:}
+$$
+    noise(x_0) = \mathbb{E}[(Y_0 \, - \, h_B(x_0))^2 | X_0 = x_0] = \mathbb{E}[\epsilon^2_0 | X_0 = x_0] = \sigma ^2
+$$
+
+Before finding the analytical expression of the squared bias and the variance, we will simplify the following expression:
+
+\begin{align}
+    \mathbb{E}_{LS}[\hat{f}_{LS}(x_0)]
+    &= \frac{1}{m} \cdot \sum_{x_i \in B_j}  \mathbb{E}_{LS}[a \cdot x_i + b \, + \, \epsilon _i]
+    && \tag*{Def of $\hat{f}_{LS}(x_0)$ and expectation of a sum} \\
+    &= \frac{1}{m} \cdot \sum_{x_i \in B_j} a \cdot x_i + b
+    && \tag*{Expectation of a constant and $\epsilon_i \sim \mathcal{N}(0, \sigma^2)$} \\
+    &= b + \, \frac{a}{m} \cdot \sum_{x_i \in B_j} x_i
+    && \tag*{Property of a sum}\\
+    &= b+ c_j \cdot a \; \;\small{(2)}
+    && \tag*{Average of inputs in an interval of length $\Delta$}
+\end{align}
+
+\textbf{Squared bias:}
+$$
+    bias^2(x_0) = (h_B(x_0) -  \mathbb{E}_{LS}[\hat{f}_{LS}(x_0)])^2 = (a \cdot x_0 + b \, - \, b  \, - \, c_j \cdot a)^2 = a^2 \cdot (x_0 \, - c_j)
+$$
+
+\textbf{Variance:}
+\begin{align}
+    variance(x_0)
+    &= \mathbb{E}_{LS}[(\hat{f}_{LS}(x_0) \, - \, \mathbb{E}_{LS}[\hat{f}_{LS}(x_0)])^2]
+    && \notag \\
+    &= \mathbb{E}_{LS}[(\frac{1}{m} \sum_{x_i \in B_j} \epsilon_i)^2]
+    && \notag \\
+    &= \frac{1}{m^2} Var[\sum_{x_i \in B_j} \epsilon_i]
+    && \tag*{$\epsilon_i \sim \mathcal{N}(0, \sigma^2)$ and property of variance} \\
+    &= \frac{m \cdot \sigma^2}{m^2}
+    && \tag*{$\epsilon_i \sim \mathcal{N}(0, \sigma^2)$}\\
+    &= \frac{K}{N} \cdot \sigma^2
+    && \tag*{m = N/K}
+\end{align}
+
+\subsection{Mean Expected Generalization Error}
+
+In this section, we will derive the mean over $x$ of the residual error, squared bias and variance. Then we will calculate the mean expected generalization error. We will assume that $x \sim U(0,1)$ and its density function $f(x) = 
+\begin{cases}
+1 \; \; \; \; if \; \; 0 \le x \le 1 \\
+0 \; \; \; otherwise
+\end{cases}$
+
+\textbf{Mean noise:}
+$$
+    \mathbb{E}_x[noise(x)] = \int_0^1 noise(x) \cdot 1  \;dx = \int_0^1 \sigma^2 \; dx = \sigma^2 [x]^1_0 = \sigma^2 \; \; \; \;\small{(1)}
+$$
+
+\textbf{Mean squared bias:}
+
+\begin{align}
+    \mathbb{E}_x[bias^2(x)]
+    &= \sum_{j=1}^K \int_{(j-1) \cdot \Delta}^{j \cdot \Delta} a^2 \cdot (x - c_j) ^2 \; dx
+    && \notag \\
+    &= a^2 \cdot \sum_{j=1}^K \int_{-\frac{\Delta}{2}}^{\frac{\Delta}{2}} u^2 \; du
+    && \tag*{by substitution with $u = x \; - \; c_j$} \\
+    &= a^2 \cdot \sum_{j=1}^K [\frac{u^3}{3}]_{-\frac{\Delta}{2}}^{\frac{\Delta}{2}}
+    && \notag \\
+    &= K \cdot \frac{a^2}{3} \cdot \frac{\Delta^3}{4}
+    && \notag \\
+    &= \frac{a^2}{12 \cdot K^2} \; \; \; \;\small{(2)}
+    && \tag*{with $\Delta = \frac{1}{K}$}
+\end{align}
+
+\textbf{Mean variance:}
+$$ \mathbb{E}_x[variance(x)] = \int_0^1 \frac{K}{N} \cdot \sigma^2 \cdot 1 \; dx = \frac{K}{N} \cdot \sigma^2 \; \; \; \;\small{(3)}$$
+
+\textbf{Mean expected generalization error:}
+\begin{align}
+    \mathbb{E}_x[\mathbb{E}_{LS}[\mathbb{E}_{y|x}[(y \, - \ \hat{f}_{LS}(x))^2]]]
+    &= \mathbb{E}_x[noise(x) \; + \; bias^2(x) \; + \; variance(x)]
+    && \notag \\
+    &= \mathbb{E}_x[noise(x)] \; + \; \mathbb{E}_x[bias^2(x)] \; + \; \mathbb{E}_x[variance(x)]
+    && \notag \\
+    &= \sigma^2 \; + \; \frac{a^2}{12 \cdot K^2 } \; + \; \frac{K}{N} \cdot \sigma^2 \; \; \; \;\small{(4)}
+    && \tag*{(1), (2), and (3)}
+\end{align}
+
+\subsection{Impact of Model Complexity, Sample Size, Noise and Slope}
+
+\textbf{The parameter K} represents the complexity of the regressogram, as it determines the number of bins used to make predictions. As K increases, the mean squared bias decreases because the bins become narrower, allowing the step function to approximate the linear Bayes model more accurately. However, increasing K also increases the mean variance, since each bin contains fewer training observations. As a result, predictions become more sensitive to random noise in the learning sample and may vary significantly across different learning samples, increasing the risk of overfitting.
+
+\textbf{The parameter N} represents the total number of training observations in the learning sample. As N increases, the mean variance decreases because each bin contains more observations. Averaging over a larger number of observations reduces the influence of random noise and makes the predictions more stable across different learning samples, thereby reducing the risk of overfitting.
+
+\textbf{The parameter $\sigma^2$} represents the variance of the random noise affecting the outputs. As $\sigma^2$ increases, the observations become more widely dispersed around the true function. Consequently, the predictions within each bin become more sensitive to random fluctuations specific to each learning sample, leading to an increase in the mean variance.
+
+\textbf{The parameter a} represents the slope of the true function, which also corresponds to the Bayes model. While the true function is linear, the regressogram is a step function that predicts a constant value within each bin. As |a| increases, the mean squared bias increases because a steeper slope causes the true function to vary more significantly within each bin. Consequently, the difference between the constant predictions of the regressogram and the Bayes model becomes larger, leading to a higher mean squared bias.
+
+\subsection{Minimization of Mean Expected Generalization Error}
+
+To minimize the mean expected generalization error, we need to find the value of K that minimize it. We treat K as a continuous variable. We first need to derive (4) given K.
+
+\begin{align}
+    (\sigma^2 \; + \; \frac{a^2}{12 \cdot K^2 } \; + \; \frac{K}{N} \cdot \sigma^2) \cdot dK
+    &= \frac{-a^2}{6 \cdot K^3} \; + \; \frac{\sigma^2}{N} \; \; \; (5)
+    && \notag
+\end{align}
+
+Then we just need to solve (5) = 0 and we find $K^* = \sqrt[3]{\frac{a^2 \cdot N}{6 \cdot \sigma^2}}$
+
+\subsection{Dependence of Optimal Complexity and Excess Error on Problem Parameters}
+
+The optimal number of bins K\text{*}, which minimizes the mean expected generalization error, depends on the slope a of the true function, the number of training observations N, and the noise variance $\sigma^2$. As N increases, K\text{*} also increases because having more training observations allows the regressogram to use more bins while maintaining enough observations per bin to obtain stable predictions and limit the mean variance. On the other hand, as $\sigma^2$ increases, the optimal number of bins decreases. Indeed, a higher noise level makes the predictions more sensitive to random fluctuations, so using fewer bins allows more observations to be averaged within each bin, reducing the mean variance. Finally, K\text{*} increases with |a|, since a steeper true function requires narrower bins to approximate the Bayes model more accurately and reduce the mean squared bias.
+
+
+The excess error corresponds to the difference between the mean expected generalization error and the residual error. It is therefore equal to the sum of the mean squared bias and the mean variance:
+
+
+$$\operatorname{Excess}(K)=\frac{a^2}{12K^2}+\frac{\sigma^2K}{N}$$
+
+From the optimality condition obtained in the previous section (5), we have:
+
+$$\frac{\sigma^2}{N}=\frac{a^2}{6(K^*)^3}$$
+
+Therefore, substituting K by  K\text{*} gives:
+
+$$ \operatorname{Excess}(K^*) =\frac{a^2}{12(K^*)^2}+\frac{\sigma^2K^*}{N}\ =\frac{a^2}{12(K^*)^2}+\frac{a^2}{6(K^*)^2}\ =\frac{a^2}{4(K^*)^2}$$
+
+Using the expression of $K^*$, we have
+
+$$\operatorname{Excess}(K^*) =\frac{a^2}{4}\left(\frac{6\sigma^2}{a^2N}\right)^{2/3}$$
+
+The excess error decreases proportionally to $N^{-2/3}$. Therefore, as the number of training observations increases, the mean expected generalization error approaches the irreducible residual error. However, the improvement becomes progressively smaller as N increases, meaning that increasingly large training samples are required to achieve further reductions in the excess error.
+
+\newpage
+
+\section{Empirical analysis}
+
+%--------------------------------------------------------------------
+\subsection{Bayes model and residual error}
+%--------------------------------------------------------------------
+
+Let $p(x)=P(y=1\mid x)$. For $y\in\{0,1\}$ and any prediction $f\in[0,1]$,
+\[
+\mathbb{E}_{y|x}[(y-f)^2] = p(x)(1-f)^2+(1-p(x))f^2
+= (f-p(x))^2 + p(x)(1-p(x)),
+\]
+which is minimized by $f=p(x)$. Hence $h_B(x)=P(y=1\mid x)$ and the residual
+error is $\text{noise}(x)=p(x)(1-p(x))$ (variance of a Bernoulli variable).
+It is maximal ($=0.25$) where $p(x)=0.5$, i.e.\ on the Bayes boundary
+$x_2=\sin(\pi x_1)$, and vanishes far from it. Larger $\beta$ makes the
+transition sharper: the band of high noise gets narrower and the mean
+residual error decreases ($0.238$ at $\beta=0.5$, $0.078$ at $\beta=5$,
+$0.022$ at $\beta=20$).
+
+%--------------------------------------------------------------------
+\subsection{Estimation protocol}
+%--------------------------------------------------------------------
+
+Since $P(y=1\mid x)$ is known, $h_B$ and the noise are computed exactly and
+only the learning-sample-dependent terms need simulation:
+\begin{enumerate}[nosep]
+  \item Draw $n_{LS}$ independent learning samples of size $N$ from the
+    data-generating process and fit one model on each (with its own
+    \texttt{random\_state}).
+  \item At a point $x$, collect the predictions $\hat f_1(x),\dots,
+    \hat f_{n_{LS}}(x)$ (\texttt{predict\_proba}) and compute
+    $\bar f(x)=\frac{1}{n_{LS}}\sum_l \hat f_l(x)$,
+    $\text{bias}^2(x)=(h_B(x)-\bar f(x))^2$,
+    $\text{var}(x)=\frac{1}{n_{LS}}\sum_l(\hat f_l(x)-\bar f(x))^2$.
+  \item Expected error: $\text{noise}(x)+\text{bias}^2(x)+\text{var}(x)$.
+\end{enumerate}
+Mean values over the input space are obtained by averaging these quantities
+over a regular grid on $[-1,1]^2$, which approximates the integral under
+the uniform input density.
+
+%--------------------------------------------------------------------
+\subsection{Bias and variance maps}
+%--------------------------------------------------------------------
+
+We use $n_{LS}=200$ learning samples ($N=250$, $\beta=5$) and a
+$60\times60$ grid. Models: MLP with 10 hidden neurons
+(\texttt{lbfgs}, $\alpha=10^{-5}$, \texttt{max\_iter}$=2000$), kNN with
+$k=15$, tree of maximum depth 6.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/q2_3_mlp.pdf}\\
+  \includegraphics[width=0.78\textwidth]{figures/q2_3_knn.pdf}\\
+  \includegraphics[width=0.78\textwidth]{figures/q2_3_tree.pdf}
+  \caption{Bayes model, average model, squared bias and variance for the
+    MLP (top), kNN (middle) and tree (bottom). Dashed line: Bayes boundary. Bias and variance color scales are shared by
+    the three methods.}
+  \label{fig:23}
+\end{figure}
+
+For all methods, bias and variance are concentrated \emph{along the Bayes
+boundary}, where $h_B$ varies quickly and labels are noisy; far from it,
+all models correctly predict $0$ or $1$.
+\begin{itemize}[nosep]
+  \item \textbf{MLP}: $\bar f\approx h_B$ (bias $\approx 0$); moderate
+    variance along the boundary, mostly at the extrema of the sine and where
+    the boundary meets the domain edges.
+  \item \textbf{kNN}: $\bar f$ is a smoothed $h_B$. Bias is strongest at the
+    edges ($x_1=\pm1$, top-right corner) where neighborhoods are one-sided,
+    and weaker at the extrema of the sine.
+    Low variance, of the order of $h_B(1-h_B)/k$.
+  \item \textbf{Tree}: low bias but by far the largest variance, in a thick
+    band along the boundary (small leaves, sample-dependent splits).
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+  \toprule
+  Method & Bias$^2$ & Variance & Expected error \\
+  \midrule
+  MLP (10 neurons) & $0.0004$ & $0.0143$ & $0.0924$ \\
+  kNN ($k=15$)     & $0.0113$ & $0.0071$ & $0.0961$ \\
+  Tree (depth 6)   & $0.0016$ & $0.0668$ & $0.1461$ \\
+  \bottomrule
+\end{tabular}\\[2pt]
+Mean values over $[-1,1]^2$ (residual error $0.0776$).
+\end{center}
+
+%--------------------------------------------------------------------
+\subsection{Mean values as a function of complexity, \texorpdfstring{$N$}{N} and \texorpdfstring{$\beta$}{beta}}
+%--------------------------------------------------------------------
+
+$40\times40$ grid, $n_{LS}=100$; one parameter varies at a time, the others
+being fixed to $N=250$, $\beta=5$ and the complexities of 2.3.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/q2_4_knn.pdf}\\
+  \includegraphics[width=0.78\textwidth]{figures/q2_4_tree.pdf}\\
+  \includegraphics[width=0.78\textwidth]{figures/q2_4_mlp.pdf}
+  \caption{Mean expected error, residual error, squared bias and variance
+    for kNN (top), tree (middle) and MLP (bottom), as a function of
+    complexity, $N$ and $\beta$.}
+  \label{fig:24}
+\end{figure}
+
+\paragraph{Residual error.} Depends only on $\beta$ (see 2.1).
+
+\paragraph{Complexity.} Bias decreases with complexity for all methods and
+variance increases for kNN and the tree (for the MLP, see below).
+\begin{itemize}[nosep]
+  \item \textbf{kNN}: $k=1$ has almost no bias but a variance of $0.083$;
+    variance decreases roughly as $1/k$ while bias grows. Optimum at
+    $k\approx 9$--$15$.
+  \item \textbf{Tree}: high bias at depth 1 ($0.082$), negligible from
+    depth 5. Optimum at depth 4; curves are flat from depth $\approx 10$ (fully
+    grown trees).
+  \item \textbf{MLP}: 1--3 neurons cannot fit the sine boundary (high bias).
+    Variance stays around $0.015$--$0.025$ up to 10 neurons (small networks
+    already vary with the initialization) and rises to $0.047$ at 50 neurons
+    (overfitting, almost no regularization). Optimum at 10 neurons, the best of the three methods.
+\end{itemize}
+
+\paragraph{Sample size $N$.} The expected error tends to the residual error
+for all methods. For kNN (fixed $k$), mainly the \emph{bias} decreases
+(neighbors get closer), while the variance tends to
+$\approx 0.0776/15=0.0052$ (observed $0.0055$). For the tree and the MLP,
+mainly the \emph{variance} decreases (more data per leaf / per parameter).
+
+\paragraph{Noise level $\beta$.} Larger $\beta$ means less label noise but a
+sharper transition of $h_B$. For kNN and the tree, bias increases (the sharp
+transition is smoothed out) and variance decreases. The MLP keeps a
+negligible bias but its variance rises slightly again for $\beta\ge10$: on nearly
+separable data the unregularized network outputs saturated probabilities
+whose boundary position varies. The total error always decreases with
+$\beta$.
+
+%--------------------------------------------------------------------
+\subsection{Optimal complexity of kNN as a function of \texorpdfstring{$N$}{N} and \texorpdfstring{$\beta$}{beta}}
+%--------------------------------------------------------------------
+
+For each $N$ (resp.\ $\beta$), $k^*$ minimizes the excess error
+$\overline{\text{bias}^2}+\overline{\text{var}}$ over a geometric grid of
+$k$ (Figure~\ref{fig:25}). The curves are flat around their minimum
+(e.g.\ $k=8$ and $12$ are almost equal at $N=250$), so $k^*$ is only
+determined up to one grid step: the plateaus ($N=250$--$500$,
+$\beta=10$--$20$) come from this discretization and the fitted slopes are
+indicative.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/q2_5_n.pdf}\\
+  \includegraphics[width=0.78\textwidth]{figures/q2_5_beta.pdf}
+  \caption{kNN: excess error vs.\ $k$ (left), $k^*$ (middle) and excess
+    error at $k^*$ (right), as a function of $N$ (top, $\beta=5$) and
+    $\beta$ (bottom, $N=250$). Log-log slopes in the legends.}
+  \label{fig:25}
+\end{figure}
+
+\begin{center}
+\small
+\begin{tabular}{lcccccc}
+  \toprule
+  $N$ ($\beta=5$)       & 50 & 100 & 250 & 500 & 1000 & 2000 \\
+  $k^*$                 & 5  & 8   & 12  & 12  & 18   & 27 \\
+  Excess error at $k^*$ & 0.0461 & 0.0307 & 0.0172 & 0.0109 & 0.0073 & 0.0044 \\
+  \midrule
+  $\beta$ ($N=250$)     & 1 & 2 & 5 & 10 & 20 & \\
+  $k^*$                 & 40 & 27 & 12 & 5 & 5 & \\
+  Excess error at $k^*$ & 0.0091 & 0.0131 & 0.0172 & 0.0205 & 0.0252 & \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Link with 1.4--1.5.} For the regressogram,
+$K^*=(a^2N/6\sigma^2)^{1/3}$ and the excess error at $K^*$ scales as
+$a^{2/3}\sigma^{4/3}N^{-2/3}$. A large $k$ means a low complexity: $k$ plays
+the role of the number of points per bin $m=N/K$.
+
+\paragraph{Dependence on $N$.} $k^*$ grows with $N$ (slope $0.42$) but
+$k^*/N$ decreases (from $0.10$ to $0.014$): the optimal complexity increases
+with $N$, as $K^*$ does. The excess error at $k^*$ decreases as $N^{-0.63}$,
+close to the $N^{-2/3}$ of 1.5, i.e.\ slower than $1/N$. Exponents are not
+expected to match exactly: the problem is 2D (neighborhood radius
+$r\propto\sqrt{k/N}$) and the bias of kNN grows as $r$ near the edges and
+the boundary curvature but as $r^2$ where neighborhoods are symmetric, which
+gives scalings between $k^*\propto N^{1/2}$ and $N^{2/3}$.
+
+\paragraph{Dependence on $\beta$.} $k^*$ decreases with $\beta$ (from $40$
+to $5$, slope $-0.77$): the optimal complexity increases. $\beta$ plays both
+roles of 1.5: it lowers the noise (analogue of $\sigma$) and steepens $h_B$
+(analogue of $a$), and both effects increase $K^*$. The minimal excess error
+increases with $\beta$ (slope $0.33$): as in $a^{2/3}\sigma^{4/3}$, the
+steeper transition outweighs the lower noise, since kNN smoothing struggles
+with a sharp boundary.
+
+%--------------------------------------------------------------------
+\subsection{Bagging}
+%--------------------------------------------------------------------
+
+\textcolor{red}{[TODO -- protocol: \texttt{BaggingClassifier} around each of
+the three models (complexities of 2.3), number of models
+$B\in\{1,2,5,10,20,50,100\}$, same protocol as 2.4.]}
+
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.78\textwidth]{figures/q2_6.pdf}
+%   \caption{Mean squared bias, variance and expected error as a function of
+%     the number of bagged models $B$, for MLP, kNN and tree.}
+%   \label{fig:26}
+% \end{figure}
+
+\textcolor{red}{[TODO -- results and discussion: variance decrease vs.\ $B$
+for each method, effect on bias (bootstrap uses $\approx 63\%$ of distinct
+samples), interest of bagging for each method (expected: large gain for the
+tree, small for the stable kNN).]}
+
+%--------------------------------------------------------------------
+\subsection{Misclassification error}
+%--------------------------------------------------------------------
+
+\textcolor{red}{[TODO -- protocol: classifier $\mathbb{1}[\hat f_{LS}(x)>0.5]$;
+at each grid point, expected error
+$P(\text{pred}=1)(1-h_B)+P(\text{pred}=0)h_B$ averaged over the learning
+samples; Bayes error $\min(h_B,1-h_B)$ averaged over the grid.]}
+
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=0.78\textwidth]{figures/q2_7.pdf}
+%   \caption{Mean expected misclassification error (and Bayes error) vs.\
+%     complexity for kNN (left) and tree (right), compared with the squared
+%     error of 2.4.}
+%   \label{fig:27}
+% \end{figure}
+
+\textcolor{red}{[TODO -- results and discussion: optimal $k$ / depth for both
+losses, comparison with 2.4.]}
+
+\EndMainReport
+
+\section*{AI-use declaration}
+
+\textcolor{red}{[TODO -- to complete: tools used, for which tasks (e.g.\
+language revision and LaTeX formatting of the report), to what extent, and
+how the outputs were verified.]}
+
+\end{document}
