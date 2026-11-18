@@ -1,0 +1,62 @@
+[
+ {
+  "method": "bagmlp",
+  "complexity": 10,
+  "n_train": 250,
+  "beta": 0.5,
+  "residual_error": 0.23792617021271556,
+  "squared_bias": 0.00028039973032715864,
+  "variance": 0.016206613040755085,
+  "expected_error": 0.25441318298379784
+ },
+ {
+  "method": "bagmlp",
+  "complexity": 10,
+  "n_train": 250,
+  "beta": 1.0,
+  "residual_error": 0.21016205945351069,
+  "squared_bias": 0.0004262745303828431,
+  "variance": 0.014072134673903579,
+  "expected_error": 0.2246604686577971
+ },
+ {
+  "method": "bagmlp",
+  "complexity": 10,
+  "n_train": 250,
+  "beta": 2.0,
+  "residual_error": 0.15406304897589704,
+  "squared_bias": 0.0006708614698801471,
+  "variance": 0.01206372133707272,
+  "expected_error": 0.16679763178284993
+ },
+ {
+  "method": "bagmlp",
+  "complexity": 10,
+  "n_train": 250,
+  "beta": 5.0,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.0011665346326182645,
+  "variance": 0.009178728380728422,
+  "expected_error": 0.08797211919123284
+ },
+ {
+  "method": "bagmlp",
+  "complexity": 10,
+  "n_train": 250,
+  "beta": 10.0,
+  "residual_error": 0.04225579814276568,
+  "squared_bias": 0.0016145047721962274,
+  "variance": 0.00859861648734304,
+  "expected_error": 0.05246891940230494
+ },
+ {
+  "method": "bagmlp",
+  "complexity": 10,
+  "n_train": 250,
+  "beta": 20.0,
+  "residual_error": 0.022302998734332783,
+  "squared_bias": 0.0031713904397323855,
+  "variance": 0.00798220684614111,
+  "expected_error": 0.033456596020206286
+ }
+]
