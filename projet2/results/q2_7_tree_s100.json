@@ -1,0 +1,112 @@
+[
+ {
+  "complexity": 1,
+  "squared_error": 0.17014423716533295,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.08167370769155845,
+  "variance": 0.010843673295888352,
+  "misclassification": 0.21635491669926496,
+  "bayes_error": 0.11050619138250027,
+  "disagreement_with_bayes": 0.19058749999999997
+ },
+ {
+  "complexity": 2,
+  "squared_error": 0.13089068773001583,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.027611693064722078,
+  "variance": 0.02565213848740762,
+  "misclassification": 0.19016775985864975,
+  "bayes_error": 0.11050619138250027,
+  "disagreement_with_bayes": 0.16454375
+ },
+ {
+  "complexity": 3,
+  "squared_error": 0.1267671403788777,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.014042449865267552,
+  "variance": 0.035097834335724026,
+  "misclassification": 0.17829677433697833,
+  "bayes_error": 0.11050619138250027,
+  "disagreement_with_bayes": 0.14428125000000003
+ },
+ {
+  "complexity": 4,
+  "squared_error": 0.12372544085061576,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.004063529190936523,
+  "variance": 0.042035055481793114,
+  "misclassification": 0.1540445480828704,
+  "bayes_error": 0.11050619138250027,
+  "disagreement_with_bayes": 0.10940625000000001
+ },
+ {
+  "complexity": 5,
+  "squared_error": 0.13264372610524816,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.001931853097469957,
+  "variance": 0.053085016829892064,
+  "misclassification": 0.1563089492603401,
+  "bayes_error": 0.11050619138250027,
+  "disagreement_with_bayes": 0.11123125000000002
+ },
+ {
+  "complexity": 6,
+  "squared_error": 0.14606015433211395,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.0016130911909089968,
+  "variance": 0.06682020696331879,
+  "misclassification": 0.1605787310064641,
+  "bayes_error": 0.11050619138250027,
+  "disagreement_with_bayes": 0.11670625000000001
+ },
+ {
+  "complexity": 7,
+  "squared_error": 0.15669125705071274,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.0016284077875150463,
+  "variance": 0.07743599308531156,
+  "misclassification": 0.16491211512979526,
+  "bayes_error": 0.11050619138250027,
+  "disagreement_with_bayes": 0.1227375
+ },
+ {
+  "complexity": 8,
+  "squared_error": 0.16140337211394104,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.0015639668013036447,
+  "variance": 0.08221254913475129,
+  "misclassification": 0.16503245212670734,
+  "bayes_error": 0.11050619138250027,
+  "disagreement_with_bayes": 0.12293124999999999
+ },
+ {
+  "complexity": 10,
+  "squared_error": 0.16565290155965012,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.0017138485224421154,
+  "variance": 0.08631219685932186,
+  "misclassification": 0.16642930307935974,
+  "bayes_error": 0.11050619138250027,
+  "disagreement_with_bayes": 0.1251875
+ },
+ {
+  "complexity": 12,
+  "squared_error": 0.16664265537342857,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.0017358106538757625,
+  "variance": 0.08727998854166666,
+  "misclassification": 0.16675479093928164,
+  "bayes_error": 0.11050619138250027,
+  "disagreement_with_bayes": 0.1255125
+ },
+ {
+  "complexity": 15,
+  "squared_error": 0.16682416807731443,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.0017466868994283097,
+  "variance": 0.08745062499999999,
+  "misclassification": 0.16682416807731446,
+  "bayes_error": 0.11050619138250027,
+  "disagreement_with_bayes": 0.1256375
+ }
+]

@@ -5,6 +5,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
 
 from data import make_centered_grid
 from experiments import run_sweep
@@ -20,6 +21,14 @@ BETA_VALUES = [1.0, 2.0, 5.0, 10.0, 20.0]
 FIGURES_DIR = Path(__file__).resolve().parent.parent / "figures"
 
 
+def plain_log_ticks(axis):
+    """Log axes with readable ticks (1, 2, 5, 10, 20, ...) instead of 10^x notation."""
+    for ticks in (axis.xaxis, axis.yaxis):
+        ticks.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
+        ticks.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
+        ticks.set_minor_formatter(NullFormatter())
+
+
 def plot_loglog_with_slope(axis, x_values, y_values, x_label, y_label):
     """Plot y against x in log-log scale and print the slope of the fitted line."""
     log_x = np.log(x_values)
@@ -32,6 +41,7 @@ def plot_loglog_with_slope(axis, x_values, y_values, x_label, y_label):
     axis.set_ylabel(y_label)
     axis.legend()
     axis.grid(alpha=0.3, which="both")
+    plain_log_ticks(axis)
 
     print(f"{y_label} as a function of {x_label}: log-log slope = {slope:.3f}")
 
@@ -68,6 +78,7 @@ def analyse(rows, group_key, group_values, group_label, file_name):
     axes[0].set_ylabel("Excess error (squared bias + variance)")
     axes[0].legend(fontsize=8)
     axes[0].grid(alpha=0.3)
+    plain_log_ticks(axes[0])
 
     plot_loglog_with_slope(axes[1], group_values, optimal_k, group_label, "$k^*$")
     plot_loglog_with_slope(axes[2], group_values, optimal_excess, group_label, "Excess error at $k^*$")

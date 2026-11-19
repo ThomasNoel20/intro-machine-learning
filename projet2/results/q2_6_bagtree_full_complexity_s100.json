@@ -1,0 +1,86 @@
+[
+ {
+  "method": "bagtree_full",
+  "complexity": 1,
+  "n_train": 250,
+  "beta": 5.0,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.003254338878695994,
+  "variance": 0.0946518125,
+  "expected_error": 0.17553300755658213,
+  "misclassification_error": 0.17553300755658213,
+  "bayes_error": 0.11050619138250027
+ },
+ {
+  "method": "bagtree_full",
+  "complexity": 2,
+  "n_train": 250,
+  "beta": 5.0,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.002708472603912392,
+  "variance": 0.058559281250000005,
+  "expected_error": 0.13889461003179854,
+  "misclassification_error": 0.17401611099273345,
+  "bayes_error": 0.11050619138250027
+ },
+ {
+  "method": "bagtree_full",
+  "complexity": 5,
+  "n_train": 250,
+  "beta": 5.0,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.0024269990519753737,
+  "variance": 0.037506965,
+  "expected_error": 0.11756082022986153,
+  "misclassification_error": 0.15362303096026653,
+  "bayes_error": 0.11050619138250027
+ },
+ {
+  "method": "bagtree_full",
+  "complexity": 10,
+  "n_train": 250,
+  "beta": 5.0,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.0024189990051548716,
+  "variance": 0.0302181025,
+  "expected_error": 0.11026395768304102,
+  "misclassification_error": 0.14951677617601447,
+  "bayes_error": 0.11050619138250027
+ },
+ {
+  "method": "bagtree_full",
+  "complexity": 20,
+  "n_train": 250,
+  "beta": 5.0,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.002371233476319748,
+  "variance": 0.02683809875,
+  "expected_error": 0.10683618840420589,
+  "misclassification_error": 0.146482843113639,
+  "bayes_error": 0.11050619138250027
+ },
+ {
+  "method": "bagtree_full",
+  "complexity": 50,
+  "n_train": 250,
+  "beta": 5.0,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.0023383014424932656,
+  "variance": 0.024411239924999998,
+  "expected_error": 0.1043763975453794,
+  "misclassification_error": 0.14436282054457833,
+  "bayes_error": 0.11050619138250027
+ },
+ {
+  "method": "bagtree_full",
+  "complexity": 100,
+  "n_train": 250,
+  "beta": 5.0,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.0023095042089876267,
+  "variance": 0.023706577393749997,
+  "expected_error": 0.10364293778062378,
+  "misclassification_error": 0.14392484577385056,
+  "bayes_error": 0.11050619138250027
+ }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "method": "tree",
+  "complexity": null,
+  "n_train": 250,
+  "beta": 5.0,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.0017466868994283097,
+  "variance": 0.08745062499999999,
+  "expected_error": 0.16682416807731443,
+  "misclassification_error": 0.16682416807731446,
+  "bayes_error": 0.11050619138250027
+ }
+]

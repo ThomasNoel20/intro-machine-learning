@@ -1,0 +1,14 @@
+[
+ {
+  "method": "knn",
+  "complexity": 15,
+  "n_train": 250,
+  "beta": 5.0,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.011343991510748093,
+  "variance": 0.007109084166666667,
+  "expected_error": 0.0960799318553009,
+  "misclassification_error": 0.13926206693861068,
+  "bayes_error": 0.11050619138250027
+ }
+]

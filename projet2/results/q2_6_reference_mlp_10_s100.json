@@ -1,0 +1,14 @@
+[
+ {
+  "method": "mlp",
+  "complexity": 10,
+  "n_train": 250,
+  "beta": 5.0,
+  "residual_error": 0.07762685617788614,
+  "squared_bias": 0.00042334209452639127,
+  "variance": 0.014515535882329766,
+  "expected_error": 0.09256573415474229,
+  "misclassification_error": 0.12690408555288527,
+  "bayes_error": 0.11050619138250027
+ }
+]
