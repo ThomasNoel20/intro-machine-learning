@@ -1,0 +1,9 @@
+Data/
+submissions/*.csv
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+report/*.aux
+report/*.log
+report/*.out
+report/*.synctex.gz
