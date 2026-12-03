@@ -2,7 +2,7 @@
 Baseline du starter (vitesse moyenne + longueur, 1-NN) réécrite avec le socle commun.
 Sert d'exemple d'utilisation de src/common.py et de test du contrat de bout en bout.
 
-Usage (depuis la racine projet3/) :
+Usage :
     python -m baseline.baseline_common
 """
 import pandas as pd

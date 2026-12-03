@@ -1,3 +1,9 @@
 report.*
 !report.tex
 !report.pdf
+
+# Python
+__pycache__/
+
+# Course data (provided by the statement, not committed)
+projet3/Data/
