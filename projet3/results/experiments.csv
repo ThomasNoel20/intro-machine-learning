@@ -1,0 +1,2 @@
+date,approach,description,cv_accuracy_mean,cv_accuracy_std,cv_brier_mean,cv_brier_std
+2026-12-03 16:28,baseline_1nn,"starter: sog_mean + length, 1-NN",0.4967,0.0079,1.0067,0.0159
