@@ -1,2 +1,13 @@
 date,approach,description,cv_accuracy_mean,cv_accuracy_std,cv_brier_mean,cv_brier_std
 2026-12-03 16:28,baseline_1nn,"starter: sog_mean + length, 1-NN",0.4967,0.0079,1.0067,0.0159
+2026-12-03 19:19,features_lgbm_fewer_trees,lgbm tuning: {'n_estimators': 200},0.806,0.0128,0.2723,0.0133
+2026-12-03 19:19,features_lgbm_smaller_trees,lgbm tuning: {'num_leaves': 15},0.8138,0.0101,0.2662,0.0152
+2026-12-03 19:20,features_lgbm_medium_regularized,"lgbm tuning: {'num_leaves': 31, 'n_estimators': 300, 'reg_lambda': 1.0}",0.81,0.0115,0.2678,0.014
+2026-12-03 19:20,features_lgbm_strong_regularized,"lgbm tuning: {'num_leaves': 31, 'n_estimators': 300, 'min_child_samples': 50, 'reg_lambda': 5.0}",0.809,0.0132,0.2704,0.0138
+2026-12-03 19:21,features_lgbm_slow_learning,"lgbm tuning: {'num_leaves': 31, 'n_estimators': 800, 'learning_rate': 0.02}",0.8188,0.011,0.2698,0.0174
+2026-12-03 19:21,features_lgbm_slow_small_trees,"lgbm tuning: {'num_leaves': 15, 'n_estimators': 1000, 'learning_rate': 0.02, 'min_child_samples': 50}",0.8144,0.0107,0.2673,0.0151
+2026-12-03 19:23,features_lgbm_bigger_trees,"lgbm tuning: {'num_leaves': 63, 'n_estimators': 1500, 'learning_rate': 0.02}",0.8193,0.0113,0.3059,0.0221
+2026-12-03 19:26,features_lgbm_much_bigger_trees,"lgbm tuning: {'num_leaves': 127, 'n_estimators': 1500, 'learning_rate': 0.02, 'min_child_samples': 20}",0.8202,0.011,0.3133,0.0208
+2026-12-03 21:01,features_rf,"52 hand-crafted features, rf",0.7917,0.0109,0.3071,0.0115
+2026-12-03 21:01,features_extratrees,"52 hand-crafted features, extratrees",0.7745,0.015,0.3367,0.0146
+2026-12-03 21:02,features_lgbm,"52 hand-crafted features, lgbm",0.8201,0.0103,0.2671,0.016
