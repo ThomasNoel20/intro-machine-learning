@@ -31,3 +31,9 @@ date,approach,description,cv_accuracy_mean,cv_accuracy_std,cv_brier_mean,cv_brie
 2026-12-09 12:39,distance_logreg,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, logreg",0.6184,0.0098,0.5019,0.0101
 2026-12-09 12:39,distance_svm_rbf_c10,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, svm_rbf_c10",0.7215,0.0128,0.4337,0.0136
 2026-12-09 12:40,distance_mlp,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, mlp",0.7184,0.0153,0.3909,0.0158
+2026-12-09 17:22,sequence_cnn,"1D-CNN, 24 epochs, kernel_size = 3",0.7039,0.0107,0.3995,0.0148
+2026-12-09 17:37,sequence_cnn,"1D-CNN, 30 epochs, kernel_size = 5",0.7017,0.0115,0.4022,0.0153
+2026-12-09 17:54,sequence_cnn,"1D-CNN, epochs=24_batch_size=64_learning_rate=0.001_conv_channels=(32,64)_kernel_size=5_static_units=16_hidden_units=32_dropout=0.2",0.6956,0.0118,0.4126,0.0156
+2026-12-09 18:07,sequence_cnn,"1D-CNN, epochs=32_batch_size=64_learning_rate=0.001_conv_channels=(32,64)_kernel_size=3_static_units=16_hidden_units=32_dropout=0.2",0.7076,0.0152,0.3956,0.0163
+2026-12-09 18:20,sequence_cnn,"1D-CNN, epochs=32_batch_size=64_learning_rate=0.003_conv_channels=(32,64)_kernel_size=3_static_units=16_hidden_units=32_dropout=0.2",0.7202,0.0074,0.386,0.0084
+2026-12-09 18:37,sequence_cnn,"1D-CNN, epochs=32_batch_size=64_learning_rate=0.001_conv_channels=(32,64)_kernel_size=3_static_units=16_hidden_units=32_dropout=0.25",0.7051,0.0123,0.3988,0.0122
