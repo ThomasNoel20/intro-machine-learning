@@ -1,19 +1,5 @@
 date,approach,description,cv_accuracy_mean,cv_accuracy_std,cv_brier_mean,cv_brier_std
 2026-12-03 16:28,baseline_1nn,"starter: sog_mean + length, 1-NN",0.4967,0.0079,1.0067,0.0159
-2026-12-03 18:21,features_lgbm,"42 hand-crafted features, lgbm",0.8207,0.0105,0.3007,0.0203
-2026-12-03 18:21,features_rf,"42 hand-crafted features, rf",0.7889,0.0109,0.3092,0.012
-2026-12-03 18:21,features_extratrees,"42 hand-crafted features, extratrees",0.7727,0.0167,0.3384,0.0149
-2026-12-03 18:22,features_lgbm,"42 hand-crafted features, lgbm",0.8207,0.0105,0.3007,0.0203
-2026-12-03 19:07,features_lgbm,"42 hand-crafted features, lgbm",0.8207,0.0105,0.3007,0.0203
-2026-12-03 19:10,features_lgbm_current,lgbm tuning: {},0.8207,0.0105,0.3007,0.0203
-2026-12-03 19:11,features_lgbm_fewer_trees,lgbm tuning: {'n_estimators': 200},0.817,0.0105,0.2755,0.0166
-2026-12-03 19:11,features_lgbm_smaller_trees,lgbm tuning: {'num_leaves': 15},0.8142,0.0088,0.2695,0.0153
-2026-12-03 19:11,features_lgbm_medium_regularized,"lgbm tuning: {'num_leaves': 31, 'n_estimators': 300, 'reg_lambda': 1.0}",0.8152,0.0095,0.2707,0.0153
-2026-12-03 19:11,features_lgbm_strong_regularized,"lgbm tuning: {'num_leaves': 31, 'n_estimators': 300, 'min_child_samples': 50, 'reg_lambda': 5.0}",0.8139,0.0112,0.2693,0.0152
-2026-12-03 19:12,features_lgbm_slow_learning,"lgbm tuning: {'num_leaves': 31, 'n_estimators': 800, 'learning_rate': 0.02}",0.8188,0.011,0.2698,0.0174
-2026-12-03 19:12,features_lgbm_slow_small_trees,"lgbm tuning: {'num_leaves': 15, 'n_estimators': 1000, 'learning_rate': 0.02, 'min_child_samples': 50}",0.8144,0.0107,0.2673,0.0151
-2026-12-03 19:15,features_lgbm,"42 hand-crafted features, lgbm",0.8188,0.011,0.2698,0.0174
-2026-12-03 19:19,features_lgbm_current,lgbm tuning: {},0.8188,0.011,0.2698,0.0174
 2026-12-03 19:19,features_lgbm_fewer_trees,lgbm tuning: {'n_estimators': 200},0.806,0.0128,0.2723,0.0133
 2026-12-03 19:19,features_lgbm_smaller_trees,lgbm tuning: {'num_leaves': 15},0.8138,0.0101,0.2662,0.0152
 2026-12-03 19:20,features_lgbm_medium_regularized,"lgbm tuning: {'num_leaves': 31, 'n_estimators': 300, 'reg_lambda': 1.0}",0.81,0.0115,0.2678,0.014
@@ -22,8 +8,50 @@ date,approach,description,cv_accuracy_mean,cv_accuracy_std,cv_brier_mean,cv_brie
 2026-12-03 19:21,features_lgbm_slow_small_trees,"lgbm tuning: {'num_leaves': 15, 'n_estimators': 1000, 'learning_rate': 0.02, 'min_child_samples': 50}",0.8144,0.0107,0.2673,0.0151
 2026-12-03 19:23,features_lgbm_bigger_trees,"lgbm tuning: {'num_leaves': 63, 'n_estimators': 1500, 'learning_rate': 0.02}",0.8193,0.0113,0.3059,0.0221
 2026-12-03 19:26,features_lgbm_much_bigger_trees,"lgbm tuning: {'num_leaves': 127, 'n_estimators': 1500, 'learning_rate': 0.02, 'min_child_samples': 20}",0.8202,0.011,0.3133,0.0208
-2026-12-03 19:43,features_lgbm,"42 hand-crafted features, lgbm",0.8188,0.011,0.2698,0.0174
-2026-12-03 19:46,features_lgbm,"52 hand-crafted features, lgbm",0.8201,0.0103,0.2671,0.016
 2026-12-03 21:01,features_rf,"52 hand-crafted features, rf",0.7917,0.0109,0.3071,0.0115
 2026-12-03 21:01,features_extratrees,"52 hand-crafted features, extratrees",0.7745,0.015,0.3367,0.0146
-2026-12-03 21:02,features_lgbm,"52 hand-crafted features, lgbm",0.8201,0.0103,0.2671,0.016
+2026-12-07 20:04,point3_knn_k10,centered resampled lat/lon/sog (20 pts) + rich static features using point3_knn_k10,0.5847,0.0072,0.5482,0.0128
+2026-12-07 20:04,point3_knn_k15,centered resampled lat/lon/sog (20 pts) + rich static features using point3_knn_k15,0.5816,0.0068,0.545,0.0119
+2026-12-07 20:04,point3_knn_k30,centered resampled lat/lon/sog (20 pts) + rich static features using point3_knn_k30,0.5709,0.0072,0.5515,0.0108
+2026-12-07 20:08,point3_svm_rbf_c01,centered resampled lat/lon/sog (20 pts) + rich static features using point3_svm_rbf_c01,0.575,0.012,0.546,0.0119
+2026-12-07 20:12,point3_svm_rbf_c1,centered resampled lat/lon/sog (20 pts) + rich static features using point3_svm_rbf_c1,0.6292,0.0129,0.4887,0.0141
+2026-12-07 20:15,point3_svm_rbf_c2,centered resampled lat/lon/sog (20 pts) + rich static features using point3_svm_rbf_c2,0.641,0.0124,0.4774,0.0126
+2026-12-07 20:19,point3_svm_rbf_c5,centered resampled lat/lon/sog (20 pts) + rich static features using point3_svm_rbf_c5,0.6486,0.0126,0.4674,0.0118
+2026-12-07 20:22,point3_svm_rbf_c10,centered resampled lat/lon/sog (20 pts) + rich static features using point3_svm_rbf_c10,0.6542,0.0108,0.4629,0.012
+2026-12-07 20:23,point3_logreg,centered resampled lat/lon/sog (20 pts) + rich static features using point3_logreg,0.5714,0.0164,0.5491,0.0093
+2026-12-07 20:25,point3_mlp,centered resampled lat/lon/sog (20 pts) + rich static features using point3_mlp,0.6641,0.0057,0.5176,0.0106
+2026-12-09 12:06,distance_knn_k15,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, knn_k15",0.6638,0.0139,0.4493,0.0162
+2026-12-09 12:08,distance_knn_k10,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, knn_k10",0.6697,0.0151,0.4512,0.0179
+2026-12-09 12:08,distance_knn_k15,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, knn_k15",0.6638,0.0139,0.4493,0.0162
+2026-12-09 12:08,distance_knn_k30,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, knn_k30",0.653,0.0149,0.4578,0.0129
+2026-12-09 12:08,distance_knn_k50,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, knn_k50",0.6386,0.012,0.4692,0.0118
+2026-12-09 12:10,distance_svm_rbf_c1,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, svm_rbf_c1",0.6978,0.0141,0.4585,0.0143
+2026-12-09 12:12,distance_svm_rbf_c5,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, svm_rbf_c5",0.7181,0.0148,0.4375,0.0153
+2026-12-09 12:14,distance_svm_rbf_c10,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, svm_rbf_c10",0.7215,0.0128,0.4337,0.0136
+2026-12-09 12:17,distance_svm_rbf_c30,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, svm_rbf_c30",0.7188,0.0134,0.4356,0.0138
+2026-12-09 12:17,distance_logreg,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, logreg",0.6184,0.0098,0.5019,0.0101
+2026-12-09 12:17,distance_mlp,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, mlp",0.7184,0.0153,0.3909,0.0158
+2026-12-09 12:20,distance_knn_k10,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=2, geography=3, static=1, knn_k10",0.6744,0.0149,0.4501,0.0181
+2026-12-09 12:20,distance_mlp,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=2, geography=3, static=1, mlp",0.7153,0.011,0.3931,0.0129
+2026-12-09 12:21,distance_knn_k10,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, knn_k10",0.6697,0.0151,0.4512,0.0179
+2026-12-09 12:21,distance_mlp,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, mlp",0.7184,0.0153,0.3909,0.0158
+2026-12-09 12:27,baseline_1nn,"starter: sog_mean + length, 1-NN",0.4967,0.0079,1.0067,0.0159
+2026-12-09 12:27,features_rf,"52 hand-crafted features, rf",0.7917,0.0109,0.3071,0.0115
+2026-12-09 12:27,features_extratrees,"52 hand-crafted features, extratrees",0.7745,0.015,0.3367,0.0146
+2026-12-09 12:28,features_lgbm,"52 hand-crafted features, lgbm",0.8201,0.0103,0.2671,0.016
+2026-12-09 12:29,features_lgbm_current,lgbm tuning: {},0.8201,0.0103,0.2671,0.016
+2026-12-09 12:29,features_lgbm_fewer_trees,lgbm tuning: {'n_estimators': 200},0.8086,0.0118,0.2701,0.0122
+2026-12-09 12:30,features_lgbm_smaller_trees,lgbm tuning: {'num_leaves': 15},0.8166,0.0109,0.2629,0.0143
+2026-12-09 12:30,features_lgbm_medium_regularized,"lgbm tuning: {'num_leaves': 31, 'n_estimators': 300, 'reg_lambda': 1.0}",0.8125,0.0121,0.265,0.0132
+2026-12-09 12:30,features_lgbm_strong_regularized,"lgbm tuning: {'num_leaves': 31, 'n_estimators': 300, 'min_child_samples': 50, 'reg_lambda': 5.0}",0.8103,0.0106,0.268,0.0129
+2026-12-09 12:31,features_lgbm_slow_learning,"lgbm tuning: {'num_leaves': 31, 'n_estimators': 800, 'learning_rate': 0.02}",0.8201,0.0103,0.2671,0.016
+2026-12-09 12:32,features_lgbm_slow_small_trees,"lgbm tuning: {'num_leaves': 15, 'n_estimators': 1000, 'learning_rate': 0.02, 'min_child_samples': 50}",0.8175,0.0106,0.2638,0.015
+2026-12-09 12:34,features_lgbm_bigger_trees,"lgbm tuning: {'num_leaves': 63, 'n_estimators': 1500, 'learning_rate': 0.02}",0.8219,0.0119,0.3033,0.0215
+2026-12-09 12:36,features_lgbm_much_bigger_trees,"lgbm tuning: {'num_leaves': 127, 'n_estimators': 1500, 'learning_rate': 0.02, 'min_child_samples': 20}",0.8213,0.0107,0.3096,0.0205
+2026-12-09 12:37,distance_knn_k10,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, knn_k10",0.6697,0.0151,0.4512,0.0179
+2026-12-09 12:37,distance_knn_k15,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, knn_k15",0.6638,0.0139,0.4493,0.0162
+2026-12-09 12:37,distance_knn_k30,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, knn_k30",0.653,0.0149,0.4578,0.0129
+2026-12-09 12:37,distance_knn_k50,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, knn_k50",0.6386,0.012,0.4692,0.0118
+2026-12-09 12:39,distance_svm_rbf_c10,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, svm_rbf_c10",0.7215,0.0128,0.4337,0.0136
+2026-12-09 12:39,distance_logreg,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, logreg",0.6184,0.0098,0.5019,0.0101
+2026-12-09 12:40,distance_mlp,"along/cross-track km + sog resampled on time (20 pts), summary, geography, static; block weights shape=1, speed=1, summary=1, geography=1, static=1, mlp",0.7184,0.0153,0.3909,0.0158

@@ -1,180 +1,291 @@
+# Approach 3: tracks resampled to a fixed length + distance/kernel models (kNN, SVM, logistic regression).
+# Run from projet3/: python -m src.approach_distance [--models knn_k10 svm_rbf_c10 ...]
+#
+# Each track becomes a fixed-size vector made of five blocks:
+#   - shape:      the trajectory in a local frame (km), centred and rotated along the direction of travel,
+#                 resampled on a regular time grid
+#   - speed:      the speed over ground resampled on the same time grid
+#   - summary:    global statistics of the movement (speed, extent, straightness, ...)
+#   - geography:  where the track is (mean position), lost by the centring of the shape block
+#   - static:     ship dimensions from common.static_features()
+# After standardisation, each block is rescaled so that it weighs BLOCK_WEIGHTS[block] in the
+# Euclidean distance, whatever its number of columns (otherwise the 3 x N_POINTS resampled
+# columns would dominate kNN and the RBF kernel).
+import argparse
+
 import numpy as np
 import pandas as pd
-from sklearn.pipeline import make_pipeline
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler
-from sklearn.neighbors import KNeighborsClassifier
-from sklearn.svm import SVC
 from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
+from sklearn.svm import SVC
 
-from common import load_data, load_folds, cross_validate_probabilities, save_predictions, log_experiment, write_submission
+from src.common import (RANDOM_SEED, clean_tracks, cross_validate_probabilities, haversine_km,
+                        load_data, load_folds, log_experiment, save_predictions,
+                        static_features, write_submission)
 
-# Define a fixed number of resampling points to ensure exact consistency between train and test sets
-N_POINTS = 20
+APPROACH_PREFIX = "distance"
 
-def haversine_km(lat1, lon1, lat2, lon2):
-    """
-    Calculate the great-circle distance between two points on the earth in kilometers.
-    """
-    R = 6371.0
-    lat1, lon1, lat2, lon2 = map(np.radians, [lat1, lon1, lat2, lon2])
-    dlat = lat2 - lat1
-    dlon = lon2 - lon1
-    a = np.sin(dlat / 2.0)**2 + np.cos(lat1) * np.cos(lat2) * np.sin(dlon / 2.0)**2
-    c = 2 * np.arcsin(np.sqrt(a))
-    return R * c
+N_POINTS = 20                       # resampling points per series (tracks have 10 to 37 positions)
+KM_PER_DEGREE_LAT = 110.57
+KM_PER_DEGREE_LON_AT_EQUATOR = 111.32
+MIN_NET_DISPLACEMENT_KM = 0.5       # below this, the start->end direction is noise: use the main axis instead
 
-def resample_series(series, n_points):
-    """
-    Interpolate a time series to a fixed length of n_points using linear interpolation.
-    """
-    original_length = len(series)
-    if original_length < 2:
-        return np.zeros(n_points)
+BLOCK_WEIGHTS = {
+    "shape": 1.0,
+    "speed": 1.0,
+    "summary": 1.0,
+    "geography": 1.0,
+    "static": 1.0,
+}
 
-    old_indices = np.linspace(0, original_length - 1, original_length)
-    new_indices = np.linspace(0, original_length - 1, n_points)
 
-    return np.interp(new_indices, old_indices, series)
+# ----------------------------------------------------------------------------
+# One track -> resampled series
+# ----------------------------------------------------------------------------
 
-def compute_features(tracks, static):
-    """
-    Transform variable-length tracking trajectories into fixed-size feature vectors
-    via spatial centering and resampling, and combine them with comprehensive static
-    and geometric ship metadata.
-    """
-    tracks_by_id = tracks.groupby("track_id")
+def to_local_km(lat, lon):
+    # Equirectangular projection around the mean position (tracks span a few km to a few tens of km)
+    lat_center = lat.mean()
+    lon_center = lon.mean()
+    x_km = (lon - lon_center) * KM_PER_DEGREE_LON_AT_EQUATOR * np.cos(np.radians(lat_center))
+    y_km = (lat - lat_center) * KM_PER_DEGREE_LAT
+    return x_km, y_km
 
-    features_list = []
-    track_ids = []
 
-    for track_id, group in tracks_by_id:
-        lat = group["lat"].values
-        lon = group["lon"].values
-        sog = group["sog"].values
+def travel_direction_angle(x_km, y_km):
+    # Angle of the direction of travel: start->end if the vessel really moved, else the main axis
+    delta_x = x_km[-1] - x_km[0]
+    delta_y = y_km[-1] - y_km[0]
+    if np.hypot(delta_x, delta_y) >= MIN_NET_DISPLACEMENT_KM:
+        return np.arctan2(delta_y, delta_x)
 
-        # Spatial centering: make trajectories translation-invariant
-        if len(lat) > 0:
-            lat_centered = lat - np.mean(lat)
-            lon_centered = lon - np.mean(lon)
-        else:
-            lat_centered, lon_centered = lat, lon
+    positions = np.column_stack([x_km, y_km])
+    _, _, principal_axes = np.linalg.svd(positions - positions.mean(axis=0), full_matrices=False)
+    main_axis = principal_axes[0]
+    return np.arctan2(main_axis[1], main_axis[0])
 
-        # Resample shape (lat/lon) and speed (sog) to fixed N_POINTS each
-        lat_resampled = resample_series(lat_centered, n_points=N_POINTS)
-        lon_resampled = resample_series(lon_centered, n_points=N_POINTS)
-        sog_resampled = resample_series(sog, n_points=N_POINTS)
 
-        # Concatenate resampled profiles into a flat dynamic vector
-        dynamic_vector = np.concatenate([lat_resampled, lon_resampled, sog_resampled])
+def rotate_along_travel(x_km, y_km):
+    # Rotate so that the direction of travel is the +x axis: the shape no longer depends on the heading
+    angle = travel_direction_angle(x_km, y_km)
+    cos_angle, sin_angle = np.cos(-angle), np.sin(-angle)
+    along_track_km = cos_angle * x_km - sin_angle * y_km
+    cross_track_km = sin_angle * x_km + cos_angle * y_km
+    return along_track_km, cross_track_km
 
-        # Compute complementary global statistical and geometric features
-        sog_mean = np.mean(sog) if len(sog) > 0 else 0
-        sog_std = np.std(sog) if len(sog) > 0 else 0
-        sog_max = np.max(sog) if len(sog) > 0 else 0
-        sog_min = np.min(sog) if len(sog) > 0 else 0
 
-        lat_extent = np.max(lat) - np.min(lat) if len(lat) > 0 else 0
-        lon_extent = np.max(lon) - np.min(lon) if len(lat) > 0 else 0
+def resample_on_time_grid(times, values, time_grid):
+    # Linear interpolation on a regular time grid (not on the position index: gaps keep their duration).
+    # Missing values (e.g. sog not available) are skipped; all-missing -> NaN, imputed later.
+    is_valid = ~np.isnan(values)
+    if is_valid.sum() == 0:
+        return np.full(len(time_grid), np.nan)
+    if is_valid.sum() == 1:
+        return np.full(len(time_grid), values[is_valid][0])
+    return np.interp(time_grid, times[is_valid], values[is_valid])
 
-        if len(lat) >= 2:
-            net_disp = haversine_km(lat[0], lon[0], lat[-1], lon[-1])
-            distances = haversine_km(lat[:-1], lon[:-1], lat[1:], lon[1:])
-            total_dist = np.sum(distances)
-            straightness = net_disp / (total_dist + 1e-5)
-        else:
-            net_disp, total_dist, straightness = 0, 0, 0
 
-        if len(lat) > 0:
-            lat_center, lon_center = np.mean(lat), np.mean(lon)
-            var_dist = np.mean((lat - lat_center)**2 + (lon - lon_center)**2)
-            radius_gyration = np.sqrt(var_dist)
-        else:
-            radius_gyration = 0
+def track_series(track):
+    times = track["t"].to_numpy(dtype=float)
+    lat = track["lat"].to_numpy(dtype=float)
+    lon = track["lon"].to_numpy(dtype=float)
+    sog = track["sog"].to_numpy(dtype=float)
 
-        stat_vector = [
-            sog_mean, sog_std, sog_max, sog_min,
-            lat_extent, lon_extent,
-            net_disp, total_dist, straightness,
-            radius_gyration,
-            len(lat)
-        ]
+    if len(times) < 2:
+        empty = np.full(N_POINTS, np.nan)
+        return empty, empty, empty
 
-        # Combine dynamic resampled arrays with global statistical features
-        full_vector = np.concatenate([dynamic_vector, stat_vector])
+    x_km, y_km = to_local_km(lat, lon)
+    along_track_km, cross_track_km = rotate_along_travel(x_km, y_km)
 
-        features_list.append(full_vector)
-        track_ids.append(track_id)
+    time_grid = np.linspace(times[0], times[-1], N_POINTS)
+    along_resampled = resample_on_time_grid(times, along_track_km, time_grid)
+    cross_resampled = resample_on_time_grid(times, cross_track_km, time_grid)
+    sog_resampled = resample_on_time_grid(times, sog, time_grid)
+    return along_resampled, cross_resampled, sog_resampled
 
-    # Build dataframe with explicit column names matching N_POINTS
-    col_names = (
-        [f"lat_c_{i}" for i in range(N_POINTS)] +
-        [f"lon_c_{i}" for i in range(N_POINTS)] +
-        [f"sog_r_{i}" for i in range(N_POINTS)] +
-        [
-            "sog_mean", "sog_std", "sog_max", "sog_min",
-            "lat_extent", "lon_extent",
-            "net_disp", "total_dist", "straightness",
-            "radius_gyration", "n_points"
-        ]
-    )
-    features_df = pd.DataFrame(features_list, index=track_ids, columns=col_names)
 
-    # Handle static index alignment and include all static attributes (length, width, aspect ratio)
-    if "track_id" in static.columns:
-        static_indexed = static.set_index("track_id")
-    else:
-        static_indexed = static
+# ----------------------------------------------------------------------------
+# Feature blocks (one row per track)
+# ----------------------------------------------------------------------------
 
-    static_features_df = static_indexed[["length", "width"]].copy()
-    static_features_df["length_width_ratio"] = static_features_df["length"] / (static_features_df["width"] + 1e-5)
+def series_blocks(tracks):
+    shape_rows = {}
+    speed_rows = {}
+    for track_id, track in tracks.groupby("track_id", sort=True):
+        along_resampled, cross_resampled, sog_resampled = track_series(track)
+        shape_rows[track_id] = np.concatenate([along_resampled, cross_resampled])
+        speed_rows[track_id] = sog_resampled
 
-    # Merge dynamic resampled features with comprehensive static ship metadata
-    final_features = features_df.join(static_features_df, how="left")
+    shape_columns = ([f"along_km_{i}" for i in range(N_POINTS)]
+                     + [f"cross_km_{i}" for i in range(N_POINTS)])
+    speed_columns = [f"sog_{i}" for i in range(N_POINTS)]
+    shape = pd.DataFrame.from_dict(shape_rows, orient="index", columns=shape_columns)
+    speed = pd.DataFrame.from_dict(speed_rows, orient="index", columns=speed_columns)
+    return shape, speed
 
-    return final_features
 
-if __name__ == "__main__":
-    # Load dataset through the shared common module
+def summary_block(tracks):
+    # tracks come from clean_tracks(): step_distance_km is the distance from the previous position
+    by_track = tracks.groupby("track_id")
+    sog = by_track["sog"]
+
+    first_positions = by_track[["lat", "lon"]].first()
+    last_positions = by_track[["lat", "lon"]].last()
+    net_displacement_km = haversine_km(first_positions["lat"], first_positions["lon"],
+                                       last_positions["lat"], last_positions["lon"])
+    total_distance_km = by_track["step_distance_km"].sum()
+
+    lat_center = by_track["lat"].transform("mean")
+    lon_center = by_track["lon"].transform("mean")
+    distance_to_center_km = haversine_km(lat_center, lon_center, tracks["lat"], tracks["lon"])
+    radius_of_gyration_km = np.sqrt((distance_to_center_km ** 2).groupby(tracks["track_id"]).mean())
+
+    lat_extent_km = (by_track["lat"].max() - by_track["lat"].min()) * KM_PER_DEGREE_LAT
+    lon_extent_km = ((by_track["lon"].max() - by_track["lon"].min()) * KM_PER_DEGREE_LON_AT_EQUATOR
+                     * np.cos(np.radians(by_track["lat"].mean())))
+
+    return pd.DataFrame({
+        "sog_mean": sog.mean(),
+        "sog_std": sog.std(),
+        "sog_min": sog.min(),
+        "sog_max": sog.max(),
+        "lat_extent_km": lat_extent_km,
+        "lon_extent_km": lon_extent_km,
+        "net_displacement_km": net_displacement_km,
+        "total_distance_km": total_distance_km,
+        "straightness": net_displacement_km / total_distance_km.where(total_distance_km > 0),
+        "radius_of_gyration_km": radius_of_gyration_km,
+        "n_positions": by_track.size(),
+        "duration_min": (by_track["t"].max() - by_track["t"].min()) / 60,
+    })
+
+
+def geography_block(tracks):
+    by_track = tracks.groupby("track_id")
+    return pd.DataFrame({
+        "lat_mean": by_track["lat"].mean(),
+        "lon_mean": by_track["lon"].mean(),
+    })
+
+
+def build_features(tracks, static):
+    shape, speed = series_blocks(tracks)
+    blocks = {
+        "shape": shape,
+        "speed": speed,
+        "summary": summary_block(tracks),
+        "geography": geography_block(tracks),
+        "static": static_features(static),
+    }
+
+    features = pd.concat(blocks.values(), axis=1, join="outer").sort_index()
+    features = features.replace([np.inf, -np.inf], np.nan)
+    features = features.loc[static.index.sort_values()]      # one row per track, even without positions
+    block_of_column = {column: name for name, block in blocks.items() for column in block.columns}
+    return features, block_of_column
+
+
+def column_weights(columns, block_of_column):
+    # Each block gets a total squared weight of BLOCK_WEIGHTS[block] in the Euclidean distance
+    block_sizes = pd.Series(block_of_column).value_counts()
+    return np.array([np.sqrt(BLOCK_WEIGHTS[block_of_column[column]] / block_sizes[block_of_column[column]])
+                     for column in columns])
+
+
+def weight_columns(X, weights):
+    return X * weights
+
+
+# ----------------------------------------------------------------------------
+# Models
+# ----------------------------------------------------------------------------
+
+def make_models(weights):
+    def distance_pipeline(model):
+        # Impute -> standardise -> weight the blocks -> model
+        return make_pipeline(SimpleImputer(strategy="median", keep_empty_features=True),
+                             StandardScaler(),
+                             FunctionTransformer(weight_columns, kw_args={"weights": weights}),
+                             model)
+
+    models = {}
+    for n_neighbors in [10, 15, 30, 50]:
+        models[f"knn_k{n_neighbors}"] = distance_pipeline(
+            KNeighborsClassifier(n_neighbors=n_neighbors, weights="distance", n_jobs=-1))
+    for C, label in [(10.0, "c10")]:  # grid C in {1, 5, 10, 30} already run, plateau from C=5
+        # Platt scaling on 5 internal folds (what SVC(probability=True) did, deprecated in sklearn 1.9)
+        models[f"svm_rbf_{label}"] = distance_pipeline(
+            CalibratedClassifierCV(SVC(kernel="rbf", C=C, gamma="scale"),
+                                   method="sigmoid", cv=5, ensemble=False))
+    models["logreg"] = distance_pipeline(LogisticRegression(max_iter=2000, C=1.0))
+    # Not a distance method: kept as a non-linear reference on the same representation
+    models["mlp"] = distance_pipeline(
+        MLPClassifier(hidden_layer_sizes=(100, 50), max_iter=500, early_stopping=True,
+                      random_state=RANDOM_SEED))
+    return models
+
+
+def describe_representation():
+    weights = ", ".join(f"{block}={weight:g}" for block, weight in BLOCK_WEIGHTS.items())
+    return (f"along/cross-track km + sog resampled on time ({N_POINTS} pts), summary, geography, "
+            f"static; block weights {weights}")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--models", nargs="+", default=None,
+                        help="subset of models to run (default: all)")
+    parser.add_argument("--no-submission", action="store_true",
+                        help="do not write a submission file for the best model")
+    args = parser.parse_args()
+
     train_tracks, train_static, train_labels, test_tracks, test_static = load_data()
+    train_tracks = clean_tracks(train_tracks)
+    test_tracks = clean_tracks(test_tracks)
 
-    # Compute features for training and test sets using the fixed N_POINTS configuration
-    X_train = compute_features(train_tracks, train_static)
-    X_test = compute_features(test_tracks, test_static)
-
-    # Align labels with training features index and load grouped cross-validation folds
+    X_train, block_of_column = build_features(train_tracks, train_static)
+    X_test, _ = build_features(test_tracks, test_static)
+    X_test = X_test[X_train.columns]
     y_train = train_labels.loc[X_train.index, "label"].to_numpy()
     folds = load_folds(X_train.index)
 
-    # Define a dictionary of models to test and compare
-    models_to_test = {
-        "distance_knn_k10": make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), KNeighborsClassifier(n_neighbors=10)),
-        "distance_knn_k15": make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), KNeighborsClassifier(n_neighbors=15)),
-        "distance_knn_k30": make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), KNeighborsClassifier(n_neighbors=30)),
-        "distance_svm_rbf_c01": make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), SVC(probability=True, kernel='rbf', C=0.1)),
-        "distance_svm_rbf_c1": make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), SVC(probability=True, kernel='rbf', C=1.0)),
-        "distance_svm_rbf_c2": make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), SVC(probability=True, kernel='rbf', C=2.0)),
-        "distance_svm_rbf_c5": make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), SVC(probability=True, kernel='rbf', C=5.0)),
-        "distance_svm_rbf_c10": make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), SVC(probability=True, kernel='rbf', C=10.0)),
-        "distance_logreg": make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(max_iter=1000, C=1.0)),
-        "distance_mlp": make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), MLPClassifier(hidden_layer_sizes=(100, 50), max_iter=500, random_state=42))
-    }
+    print(f"\nFeatures: train {X_train.shape}, test {X_test.shape}")
+    print("Columns per block:", pd.Series(block_of_column).value_counts().to_dict())
 
-    # Evaluate each model configuration sequentially
-    for approach_name, model in models_to_test.items():
-        print(f"\nEvaluating model: {approach_name}")
+    models = make_models(column_weights(X_train.columns, block_of_column))
+    model_names = args.models or list(models)
+    unknown_models = set(model_names) - set(models)
+    if unknown_models:
+        parser.error(f"unknown models {sorted(unknown_models)}; choose among {list(models)}")
 
-        # Run cross-validation and get out-of-fold and test probabilities
+    cv_accuracy_by_model = {}
+    test_probabilities_by_model = {}
+    for model_name in model_names:
+        approach_name = f"{APPROACH_PREFIX}_{model_name}"
+        print(f"\n=== {approach_name} ===")
         oof_probabilities, test_probabilities, fold_metrics = cross_validate_probabilities(
-            model, X_train, y_train, folds, X_test)
+            models[model_name], X_train, y_train, folds, X_test)
 
-        # Save predictions, log experiment metrics, and export submission file
         save_predictions(approach_name, oof_probabilities, test_probabilities)
+        log_experiment(approach_name, f"{describe_representation()}, {model_name}", fold_metrics)
+        cv_accuracy_by_model[model_name] = fold_metrics["accuracy"].mean()
+        test_probabilities_by_model[model_name] = test_probabilities
 
-        mean_acc = fold_metrics.accuracy.mean()
-        log_experiment(approach_name, f"centered resampled lat/lon/sog ({N_POINTS} pts) + rich static features using {approach_name}", fold_metrics)
+    best_model = max(cv_accuracy_by_model, key=cv_accuracy_by_model.get)
+    best_accuracy = cv_accuracy_by_model[best_model]
+    print(f"\nBest model: {best_model} (CV accuracy {best_accuracy:.4f})")
 
-        print(f"[{approach_name}] Mean CV Accuracy: {mean_acc:.4f}")
+    if not args.no_submission:
+        today = pd.Timestamp.now().strftime("%Y-%m-%d")
+        write_submission(test_probabilities_by_model[best_model], best_accuracy,
+                         filename=f"{today}_{APPROACH_PREFIX}_{best_model}.csv")
 
-        write_submission(test_probabilities, estimated_accuracy=mean_acc, filename=f"{approach_name}.csv")
+
+if __name__ == "__main__":
+    main()
