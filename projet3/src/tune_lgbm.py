@@ -6,20 +6,17 @@ from lightgbm import LGBMClassifier
 from src.approach_features import LGBM_PARAMS, build_features
 from src.common import clean_tracks, cross_validate_probabilities, load_data, load_folds, log_experiment
 
-# Each setting overrides LGBM_PARAMS; "current" is the setting used so far
+# Each setting overrides LGBM_PARAMS; "current" is the setting kept in LGBM_PARAMS
 SETTINGS = {
     "current": {},
     "fewer_trees": {"n_estimators": 200},
     "smaller_trees": {"num_leaves": 15},
     "medium_regularized": {"num_leaves": 31, "n_estimators": 300, "reg_lambda": 1.0},
-    "strong_regularized": {"num_leaves": 31, "n_estimators": 300, "min_child_samples": 50,
-                           "reg_lambda": 5.0},
+    "strong_regularized": {"num_leaves": 31, "n_estimators": 300, "min_child_samples": 50, "reg_lambda": 5.0},
     "slow_learning": {"num_leaves": 31, "n_estimators": 800, "learning_rate": 0.02},
-    "slow_small_trees": {"num_leaves": 15, "n_estimators": 1000, "learning_rate": 0.02,
-                         "min_child_samples": 50},
+    "slow_small_trees": {"num_leaves": 15, "n_estimators": 1000, "learning_rate": 0.02, "min_child_samples": 50},
     "bigger_trees": {"num_leaves": 63, "n_estimators": 1500, "learning_rate": 0.02},
-    "much_bigger_trees": {"num_leaves": 127, "n_estimators": 1500, "learning_rate": 0.02,
-                          "min_child_samples": 20},
+    "much_bigger_trees": {"num_leaves": 127, "n_estimators": 1500, "learning_rate": 0.02, "min_child_samples": 20},
 }
 
 

@@ -7,8 +7,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.common import (cross_validate_probabilities, load_data, load_folds, log_experiment,
-                        save_predictions, write_submission)
+from src.common import cross_validate_probabilities, load_data, load_folds, log_experiment, save_predictions, write_submission
 
 APPROACH_NAME = "baseline_1nn"
 
@@ -27,16 +26,13 @@ def main():
     y_train = train_labels.loc[X_train.index, "label"].to_numpy()
     folds = load_folds(X_train.index)
 
-    model = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
-                          KNeighborsClassifier(n_neighbors=1))
-
-    oof_probabilities, test_probabilities, fold_metrics = cross_validate_probabilities(
-        model, X_train, y_train, folds, X_test)
+    model = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), KNeighborsClassifier(n_neighbors=1))
+    oof_probabilities, test_probabilities, fold_metrics = cross_validate_probabilities(model, X_train, y_train, folds, X_test)
 
     save_predictions(APPROACH_NAME, oof_probabilities, test_probabilities)
     log_experiment(APPROACH_NAME, "starter: sog_mean + length, 1-NN", fold_metrics)
-    write_submission(test_probabilities, estimated_accuracy=fold_metrics["accuracy"].mean(),
-                     filename=f"{APPROACH_NAME}.csv")
+    estimated_accuracy = fold_metrics["accuracy"].mean()
+    write_submission(test_probabilities, estimated_accuracy=estimated_accuracy, filename=f"{APPROACH_NAME}.csv")
 
 
 if __name__ == "__main__":

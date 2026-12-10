@@ -1,5 +1,5 @@
 # Approach 1: hand-crafted features per track + tree models (RF, ExtraTrees, LightGBM).
-# Run from projet3/: python -m src.approach_features [--models rf extratrees lgbm]
+# Run from projet3/: python -m src.approach_features [--models rf extratrees lgbm ...]
 import argparse
 
 import numpy as np
@@ -9,9 +9,7 @@ from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier, Votin
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import make_pipeline
 
-from src.common import (RANDOM_SEED, clean_tracks, cross_validate_probabilities, haversine_km,
-                        load_data, load_folds, log_experiment, save_predictions,
-                        static_features, write_submission)
+from src.common import RANDOM_SEED, clean_tracks, cross_validate_probabilities, haversine_km, load_data, load_folds, log_experiment, save_predictions, static_features, write_submission
 
 STOPPED_MAX_KNOTS = 0.5
 SLOW_MAX_KNOTS = 5.0
@@ -21,13 +19,9 @@ STRONG_ACCELERATION_KN_PER_MIN = 0.5
 KM_PER_DEGREE_LAT = 110.57
 KM_PER_DEGREE_LON_AT_EQUATOR = 111.32
 
-# Exponent a of the track weights n_tracks_of_vessel ** -a: 0.5 = vessels weigh sqrt(n_tracks),
-# 1 = every vessel weighs the same. The learning curve shows the model is limited by the number
-# of distinct vessels, and vessels with many near-identical tracks (ferries) dominate otherwise.
+# Track weight n_tracks_of_vessel ** -exponent: 0.5 = a vessel weighs sqrt(n_tracks), 1 = every vessel weighs the same
 VESSEL_WEIGHT_EXPONENTS = {"lgbm_vessel_sqrt": 0.5, "lgbm_vessel_inverse": 1.0}
-
-# lgbm_seeds averages LightGBM models that differ only by their seed (row and column subsampling):
-# lower variance, useful since the learning curve shows the model is limited by the data
+# lgbm_seeds: LightGBM models differing only by the seed of their row and column subsampling
 N_LGBM_SEEDS = 5
 
 LGBM_PARAMS = {
@@ -45,12 +39,8 @@ LGBM_PARAMS = {
 }
 
 
-# ----------------------------------------------------------------------------
-# Per-position columns
-# ----------------------------------------------------------------------------
-
 def wrap_angle_deg(angle):
-    # Map an angle difference to [-180, 180)
+    # Angle difference mapped to [-180, 180)
     return (angle + 180) % 360 - 180
 
 
@@ -82,15 +72,10 @@ def add_motion_columns(tracks):
     was_stopped = tracks.groupby("track_id")["is_stopped"].shift(fill_value=False)
     tracks["is_stop_start"] = tracks["is_stopped"] & ~was_stopped
 
-    is_strong_acceleration = tracks["acceleration_kn_min"].abs() > STRONG_ACCELERATION_KN_PER_MIN
-    tracks["is_strong_acceleration"] = is_strong_acceleration
+    tracks["is_strong_acceleration"] = tracks["acceleration_kn_min"].abs() > STRONG_ACCELERATION_KN_PER_MIN
     tracks["cruise_sog"] = tracks["sog"].where(tracks["is_cruising"])
     return tracks
 
-
-# ----------------------------------------------------------------------------
-# Feature families (one row per track)
-# ----------------------------------------------------------------------------
 
 def speed_features(tracks):
     tracks = tracks.assign(acceleration_abs=tracks["acceleration_kn_min"].abs())
@@ -158,9 +143,12 @@ def trajectory_features(tracks):
     # Local flat projection around the track centroid, in km
     lat_center = by_track["lat"].transform("mean")
     lon_center = by_track["lon"].transform("mean")
-    km_per_degree_lon = KM_PER_DEGREE_LON_AT_EQUATOR * np.cos(np.radians(lat_center))
-    x_km = (tracks["lon"] - lon_center) * km_per_degree_lon
-    y_km = (tracks["lat"] - lat_center) * KM_PER_DEGREE_LAT
+    lat_center_rad = np.radians(lat_center)
+    km_per_degree_lon = KM_PER_DEGREE_LON_AT_EQUATOR * np.cos(lat_center_rad)
+    lon_offset = tracks["lon"] - lon_center
+    lat_offset = tracks["lat"] - lat_center
+    x_km = lon_offset * km_per_degree_lon
+    y_km = lat_offset * KM_PER_DEGREE_LAT
     squared_distance_to_center = x_km ** 2 + y_km ** 2
     mean_squared_distance = squared_distance_to_center.groupby(tracks["track_id"]).mean()
 
@@ -190,7 +178,8 @@ def evolution_features(tracks):
     by_track = tracks.groupby("track_id")
     t_start = by_track["t"].transform("min")
     t_end = by_track["t"].transform("max")
-    is_second_half = tracks["t"] > (t_start + t_end) / 2
+    t_middle = (t_start + t_end) / 2
+    is_second_half = tracks["t"] > t_middle
     by_track_and_half = tracks.groupby(["track_id", is_second_half])
 
     sog_by_half = by_track_and_half["sog"].mean().unstack()
@@ -217,8 +206,7 @@ def geography_features(tracks):
     })
 
 
-FEATURE_FAMILIES = [speed_features, turning_features, drift_features, trajectory_features,
-                    time_features, evolution_features, geography_features]
+FEATURE_FAMILIES = [speed_features, turning_features, drift_features, trajectory_features, time_features, evolution_features, geography_features]
 
 
 def build_features(tracks, static):
@@ -232,38 +220,36 @@ def build_features(tracks, static):
     return features
 
 
-# ----------------------------------------------------------------------------
-# Models
-# ----------------------------------------------------------------------------
-
 def vessel_weights(vessel_of_track, exponent):
     n_tracks_of_vessel = vessel_of_track.map(vessel_of_track.value_counts())
     weights = n_tracks_of_vessel ** -exponent
     # Mean 1: same total weight as unweighted training, so LGBM_PARAMS keep their meaning
-    return (weights / weights.mean()).to_numpy()
+    normalized_weights = weights / weights.mean()
+    return normalized_weights.to_numpy()
 
 
 def make_models():
-    random_forest = RandomForestClassifier(n_estimators=500, min_samples_leaf=2,
-                                           n_jobs=-1, random_state=RANDOM_SEED)
-    extra_trees = ExtraTreesClassifier(n_estimators=500, min_samples_leaf=2,
-                                       n_jobs=-1, random_state=RANDOM_SEED)
+    random_forest = RandomForestClassifier(n_estimators=500, min_samples_leaf=2, n_jobs=-1, random_state=RANDOM_SEED)
+    extra_trees = ExtraTreesClassifier(n_estimators=500, min_samples_leaf=2, n_jobs=-1, random_state=RANDOM_SEED)
     lightgbm = LGBMClassifier(**LGBM_PARAMS)
-    lightgbm_seeds = VotingClassifier(
-        [(f"seed_{seed}", LGBMClassifier(**{**LGBM_PARAMS, "random_state": seed}))
-         for seed in range(RANDOM_SEED, RANDOM_SEED + N_LGBM_SEEDS)],
-        voting="soft")
-    # RF and ExtraTrees get an imputer; LightGBM handles NaN natively
-    return {
+
+    seed_models = []
+    for seed in range(RANDOM_SEED, RANDOM_SEED + N_LGBM_SEEDS):
+        seed_params = {**LGBM_PARAMS, "random_state": seed}
+        seed_models.append((f"seed_{seed}", LGBMClassifier(**seed_params)))
+    lightgbm_seeds = VotingClassifier(seed_models, voting="soft")
+
+    # RF and ExtraTrees need an imputer; LightGBM handles NaN natively
+    models = {
         "rf": make_pipeline(SimpleImputer(strategy="median", add_indicator=True), random_forest),
         "extratrees": make_pipeline(SimpleImputer(strategy="median", add_indicator=True), extra_trees),
         "lgbm": lightgbm,
         "lgbm_seeds": lightgbm_seeds,
-        **{name: LGBMClassifier(**LGBM_PARAMS) for name in VESSEL_WEIGHT_EXPONENTS},
     }
+    for model_name in VESSEL_WEIGHT_EXPONENTS:
+        models[model_name] = LGBMClassifier(**LGBM_PARAMS)
+    return models
 
-
-# ----------------------------------------------------------------------------
 
 def main():
     models = make_models()
@@ -295,8 +281,8 @@ def main():
         sample_weight = None
         if model_name in VESSEL_WEIGHT_EXPONENTS:
             sample_weight = vessel_weights(vessel_of_track, VESSEL_WEIGHT_EXPONENTS[model_name])
-        oof_probabilities, test_probabilities, fold_metrics = cross_validate_probabilities(
-            models[model_name], X_train, y_train, folds, X_test, sample_weight=sample_weight)
+        cv_results = cross_validate_probabilities(models[model_name], X_train, y_train, folds, X_test, sample_weight=sample_weight)
+        oof_probabilities, test_probabilities, fold_metrics = cv_results
 
         save_predictions(approach_name, oof_probabilities, test_probabilities)
         log_experiment(approach_name, f"{n_features} hand-crafted features, {model_name}", fold_metrics)
@@ -308,8 +294,7 @@ def main():
     print(f"\nBest model: {best_model} (CV accuracy {best_accuracy:.4f})")
 
     today = pd.Timestamp.now().strftime("%Y-%m-%d")
-    write_submission(test_probabilities_by_model[best_model], best_accuracy,
-                     filename=f"{today}_features_{best_model}.csv")
+    write_submission(test_probabilities_by_model[best_model], best_accuracy, filename=f"{today}_features_{best_model}.csv")
 
 
 if __name__ == "__main__":

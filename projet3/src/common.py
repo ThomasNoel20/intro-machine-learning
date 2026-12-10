@@ -38,13 +38,13 @@ def load_data(data_dir=DATA_DIR):
     test_tracks = pd.read_csv(data_dir / "test_tracks.csv")
     test_static = pd.read_csv(data_dir / "test_static.csv", index_col="track_id")
 
-    # Positions sorted by track, then by time
-    train_tracks = train_tracks.sort_values(["track_id", "t"]).reset_index(drop=True)
-    test_tracks = test_tracks.sort_values(["track_id", "t"]).reset_index(drop=True)
+    train_tracks = train_tracks.sort_values(["track_id", "t"])
+    train_tracks = train_tracks.reset_index(drop=True)
+    test_tracks = test_tracks.sort_values(["track_id", "t"])
+    test_tracks = test_tracks.reset_index(drop=True)
     train_static = train_static.sort_index()
     train_labels = train_labels.sort_index()
     test_static = test_static.sort_index()
-
     return train_tracks, train_static, train_labels, test_tracks, test_static
 
 
@@ -56,7 +56,8 @@ def haversine_km(lat_from, lon_from, lat_to, lon_to):
 
     lat_term = np.sin((lat_to - lat_from) / 2) ** 2
     lon_term = np.sin((lon_to - lon_from) / 2) ** 2
-    a = lat_term + np.cos(lat_from) * np.cos(lat_to) * lon_term
+    cos_product = np.cos(lat_from) * np.cos(lat_to)
+    a = lat_term + cos_product * lon_term
     return 2 * EARTH_RADIUS_KM * np.arcsin(np.sqrt(a))
 
 
@@ -66,13 +67,11 @@ def add_step_columns(tracks):
     previous = tracks.groupby("track_id")[["t", "lat", "lon"]].shift()
 
     tracks["delta_time_s"] = tracks["t"] - previous["t"]
-    tracks["step_distance_km"] = haversine_km(previous["lat"], previous["lon"],
-                                              tracks["lat"], tracks["lon"])
+    tracks["step_distance_km"] = haversine_km(previous["lat"], previous["lon"], tracks["lat"], tracks["lon"])
 
     step_distance_nm = tracks["step_distance_km"] / KM_PER_NAUTICAL_MILE
     delta_time_h = tracks["delta_time_s"] / 3600
     tracks["implied_speed_kn"] = step_distance_nm / delta_time_h
-
     tracks["is_after_gap"] = tracks["delta_time_s"] > GAP_THRESHOLD_S
     return tracks
 
@@ -81,19 +80,22 @@ def find_spikes(tracks):
     # Spike: too fast to reach the point AND to leave it (inner points only)
     steps = add_step_columns(tracks)
     too_fast_to_arrive = steps["implied_speed_kn"] > MAX_PLAUSIBLE_SPEED_KNOTS
-    too_fast_to_leave = too_fast_to_arrive.groupby(steps["track_id"]).shift(-1, fill_value=False)
+    too_fast_by_track = too_fast_to_arrive.groupby(steps["track_id"])
+    too_fast_to_leave = too_fast_by_track.shift(-1, fill_value=False)
     return too_fast_to_arrive & too_fast_to_leave
 
 
 def clean_tracks(tracks, verbose=True):
-    tracks = tracks.sort_values(["track_id", "t"]).reset_index(drop=True)
+    tracks = tracks.sort_values(["track_id", "t"])
+    tracks = tracks.reset_index(drop=True)
     n_positions_before = len(tracks)
 
     tracks["sog"] = tracks["sog"].mask(tracks["sog"] >= SOG_NOT_AVAILABLE)
     tracks["cog"] = tracks["cog"].mask(tracks["cog"] >= COG_NOT_AVAILABLE)
     tracks["heading"] = tracks["heading"].mask(tracks["heading"] >= HEADING_NOT_AVAILABLE)
 
-    tracks = tracks.drop_duplicates(["track_id", "t"]).reset_index(drop=True)
+    tracks = tracks.drop_duplicates(["track_id", "t"])
+    tracks = tracks.reset_index(drop=True)
     n_duplicates = n_positions_before - len(tracks)
 
     is_spike = find_spikes(tracks)
@@ -106,9 +108,8 @@ def clean_tracks(tracks, verbose=True):
 
     if verbose:
         n_gaps = tracks["is_after_gap"].sum()
-        print(f"clean_tracks: {n_duplicates} duplicates removed, "
-              f"{n_spikes} spikes removed in {n_tracks_with_spike} tracks, "
-              f"{n_gaps} gaps > {GAP_THRESHOLD_S // 60} min flagged")
+        gap_threshold_min = GAP_THRESHOLD_S // 60
+        print(f"clean_tracks: {n_duplicates} duplicates removed, {n_spikes} spikes removed in {n_tracks_with_spike} tracks, {n_gaps} gaps > {gap_threshold_min} min flagged")
     return tracks
 
 
@@ -147,7 +148,8 @@ def load_folds(train_index=None, path=FOLDS_PATH):
 
     missing_tracks = pd.Index(train_index).difference(folds.index)
     if len(missing_tracks) > 0:
-        raise ValueError(f"{len(missing_tracks)} tracks without fold (e.g. {missing_tracks[:5].tolist()})")
+        examples = missing_tracks[:5].tolist()
+        raise ValueError(f"{len(missing_tracks)} tracks without fold (e.g. {examples})")
     return folds.loc[train_index]
 
 
@@ -183,8 +185,8 @@ def evaluate_per_fold(oof_probabilities, true_labels, folds):
     return pd.DataFrame(rows)
 
 
-def _probabilities_in_class_order(fitted_model, X):
-    # Reorder predict_proba columns to CLASSES (missing class -> 0)
+def probabilities_in_class_order(fitted_model, X):
+    # predict_proba columns follow fitted_model.classes_; a class absent from training gets 0
     raw_probabilities = fitted_model.predict_proba(X)
     ordered_probabilities = np.zeros((len(X), len(CLASSES)))
     for k, class_name in enumerate(fitted_model.classes_):
@@ -199,23 +201,21 @@ def _weight_params(sample_weight, rows):
     return {"sample_weight": np.asarray(sample_weight)[rows]}
 
 
-def cross_validate_probabilities(model, X_train, y_train, folds, X_test=None, verbose=True,
-                                 sample_weight=None):
+def cross_validate_probabilities(model, X_train, y_train, folds, X_test=None, verbose=True, sample_weight=None):
     y_train = np.asarray(y_train)
     fold_values = np.asarray(folds)
     oof_array = np.zeros((len(X_train), len(CLASSES)))
 
     for fold_index in sorted(np.unique(fold_values)):
         is_validation = fold_values == fold_index
+        fold_weights = _weight_params(sample_weight, ~is_validation)
         fold_model = clone(model)
-        fold_model.fit(X_train[~is_validation], y_train[~is_validation],
-                       **_weight_params(sample_weight, ~is_validation))
-        oof_array[is_validation] = _probabilities_in_class_order(fold_model, X_train[is_validation])
+        fold_model.fit(X_train[~is_validation], y_train[~is_validation], **fold_weights)
+        oof_array[is_validation] = probabilities_in_class_order(fold_model, X_train[is_validation])
 
         if verbose:
             fold_score = evaluate(oof_array[is_validation], y_train[is_validation])
-            print(f"  fold {fold_index}: accuracy={fold_score['accuracy']:.4f}  "
-                  f"brier={fold_score['brier']:.4f}")
+            print(f"  fold {fold_index}: accuracy={fold_score['accuracy']:.4f}  brier={fold_score['brier']:.4f}")
 
     oof_probabilities = pd.DataFrame(oof_array, index=X_train.index, columns=PROBABILITY_COLUMNS)
     fold_metrics = evaluate_per_fold(oof_array, y_train, fold_values)
@@ -223,15 +223,14 @@ def cross_validate_probabilities(model, X_train, y_train, folds, X_test=None, ve
     if verbose:
         accuracy = fold_metrics["accuracy"]
         brier = fold_metrics["brier"]
-        print(f"  CV: accuracy={accuracy.mean():.4f} ± {accuracy.std():.4f}  "
-              f"brier={brier.mean():.4f} ± {brier.std():.4f}")
+        print(f"  CV: accuracy={accuracy.mean():.4f} ± {accuracy.std():.4f}  brier={brier.mean():.4f} ± {brier.std():.4f}")
 
     if X_test is None:
         return oof_probabilities, None, fold_metrics
 
-    final_model = clone(model).fit(X_train, y_train,
-                                   **_weight_params(sample_weight, slice(None)))
-    test_array = _probabilities_in_class_order(final_model, X_test)
+    all_weights = _weight_params(sample_weight, slice(None))
+    final_model = clone(model).fit(X_train, y_train, **all_weights)
+    test_array = probabilities_in_class_order(final_model, X_test)
     test_probabilities = pd.DataFrame(test_array, index=X_test.index, columns=PROBABILITY_COLUMNS)
     return oof_probabilities, test_probabilities, fold_metrics
 
@@ -239,8 +238,9 @@ def cross_validate_probabilities(model, X_train, y_train, folds, X_test=None, ve
 def check_probabilities(probabilities, expected_n_tracks, name="probabilities"):
     if probabilities.index.name != "track_id":
         raise ValueError(f"{name}: index must be named 'track_id'")
-    if list(probabilities.columns) != PROBABILITY_COLUMNS:
-        raise ValueError(f"{name}: expected columns {PROBABILITY_COLUMNS}, got {list(probabilities.columns)}")
+    columns = list(probabilities.columns)
+    if columns != PROBABILITY_COLUMNS:
+        raise ValueError(f"{name}: expected columns {PROBABILITY_COLUMNS}, got {columns}")
     if len(probabilities) != expected_n_tracks or probabilities.index.has_duplicates:
         raise ValueError(f"{name}: expected {expected_n_tracks} unique tracks, got {len(probabilities)}")
 
@@ -301,6 +301,7 @@ def write_submission(test_probabilities, estimated_accuracy, filename):
     for column in PROBABILITY_COLUMNS:
         submission[column] = test_probabilities[column].to_numpy()
 
+    # Second line of the file: the estimated accuracy, as required by the statement
     header_line = ",".join(submission.columns)
     estimate_line = f"Estimated,{estimated_accuracy:.4f}" + ",0" * len(CLASSES)
 
@@ -311,15 +312,14 @@ def write_submission(test_probabilities, estimated_accuracy, filename):
         submission_file.write(estimate_line + "\n")
         submission.to_csv(submission_file, index=False, header=False)
 
-    print(f"Submission written: {path} ({len(submission)} tracks, "
-          f"estimated accuracy {estimated_accuracy:.4f})")
+    print(f"Submission written: {path} ({len(submission)} tracks, estimated accuracy {estimated_accuracy:.4f})")
     return path
 
 
-if __name__ == "__main__":
+def main():
     if FOLDS_PATH.exists():
         print(f"{FOLDS_PATH} already exists: not regenerated (delete it to force).")
-        raise SystemExit(0)
+        return
 
     _, _, train_labels, _, _ = load_data()
     folds = make_folds(train_labels)
@@ -334,3 +334,7 @@ if __name__ == "__main__":
     if (vessels_per_fold > 1).any():
         raise ValueError("a vessel appears in several folds")
     print("\nOK: each vessel is in a single fold.")
+
+
+if __name__ == "__main__":
+    main()

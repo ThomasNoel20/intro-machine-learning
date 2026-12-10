@@ -13,21 +13,12 @@ import pandas as pd
 from lightgbm import LGBMClassifier
 
 from src.approach_features import LGBM_PARAMS, build_features, vessel_weights
-from src.common import (CLASSES, N_FOLDS, PROJECT_ROOT, RANDOM_SEED, RESULTS_DIR, clean_tracks,
-                        evaluate, load_data, load_folds)
+from src.common import N_FOLDS, PROJECT_ROOT, RANDOM_SEED, RESULTS_DIR, clean_tracks, evaluate, load_data, load_folds, probabilities_in_class_order
 
 TRAINING_FRACTIONS = [0.4, 0.6, 0.8, 1.0]
 FULL_TRAIN_FRACTION = 1 / (1 - 1 / N_FOLDS)
 FIGURES_DIR = PROJECT_ROOT / "report" / "figures"
 LEARNING_CURVE_PATH = RESULTS_DIR / "learning_curve_lgbm.csv"
-
-
-def predict_in_class_order(model, X):
-    raw_probabilities = model.predict_proba(X)
-    probabilities = np.zeros((len(X), len(CLASSES)))
-    for k, class_name in enumerate(model.classes_):
-        probabilities[:, CLASSES.index(class_name)] = raw_probabilities[:, k]
-    return probabilities
 
 
 def learning_curve(X_train, y_train, vessel_of_track, folds, sample_weight):
@@ -40,48 +31,53 @@ def learning_curve(X_train, y_train, vessel_of_track, folds, sample_weight):
         shuffled_vessels = rng.permutation(training_vessels)
 
         for fraction in TRAINING_FRACTIONS:
-            kept_vessels = shuffled_vessels[:int(round(fraction * len(shuffled_vessels)))]
-            is_kept = ~is_validation & vessel_of_track.isin(kept_vessels).to_numpy()
-            model = LGBMClassifier(**LGBM_PARAMS).fit(X_train[is_kept], y_train[is_kept],
-                                                      sample_weight=sample_weight[is_kept])
-            probabilities = predict_in_class_order(model, X_train[is_validation])
+            n_kept_vessels = int(round(fraction * len(shuffled_vessels)))
+            kept_vessels = shuffled_vessels[:n_kept_vessels]
+            is_kept_vessel = vessel_of_track.isin(kept_vessels).to_numpy()
+            is_kept = ~is_validation & is_kept_vessel
+            n_kept_tracks = int(is_kept.sum())
+
+            model = LGBMClassifier(**LGBM_PARAMS)
+            model.fit(X_train[is_kept], y_train[is_kept], sample_weight=sample_weight[is_kept])
+            probabilities = probabilities_in_class_order(model, X_train[is_validation])
             metrics = evaluate(probabilities, y_train[is_validation])
-            rows.append({"fold": fold, "fraction": fraction, "n_tracks": int(is_kept.sum()),
-                         **metrics})
-            print(f"  fold {fold}, {fraction:.0%} of the vessels ({is_kept.sum()} tracks): "
-                  f"accuracy={metrics['accuracy']:.4f}  brier={metrics['brier']:.4f}")
+            rows.append({"fold": fold, "fraction": fraction, "n_tracks": n_kept_tracks, **metrics})
+            print(f"  fold {fold}, {fraction:.0%} of the vessels ({n_kept_tracks} tracks): accuracy={metrics['accuracy']:.4f}  brier={metrics['brier']:.4f}")
     return pd.DataFrame(rows)
 
 
 def summarise(curve):
-    return curve.groupby("fraction").agg(accuracy_mean=("accuracy", "mean"),
-                                         accuracy_std=("accuracy", "std"),
-                                         brier_mean=("brier", "mean"),
-                                         n_tracks=("n_tracks", "mean"))
+    by_fraction = curve.groupby("fraction")
+    return by_fraction.agg(accuracy_mean=("accuracy", "mean"), accuracy_std=("accuracy", "std"), brier_mean=("brier", "mean"), n_tracks=("n_tracks", "mean"))
 
 
 def fit_log_linear(summary):
-    slope, intercept = np.polyfit(np.log(summary.index), summary["accuracy_mean"], 1)
+    log_fractions = np.log(summary.index)
+    slope, intercept = np.polyfit(log_fractions, summary["accuracy_mean"], 1)
     return slope, intercept
+
+
+def extrapolated_accuracy(slope, intercept, fraction):
+    return intercept + slope * np.log(fraction)
 
 
 def full_train_accuracy_gain(curve):
     # Accuracy expected from the final model (all vessels) minus the CV accuracy (100% of a fold)
     summary = summarise(curve)
     slope, intercept = fit_log_linear(summary)
-    return intercept + slope * np.log(FULL_TRAIN_FRACTION) - summary.loc[1.0, "accuracy_mean"]
+    full_train_accuracy = extrapolated_accuracy(slope, intercept, FULL_TRAIN_FRACTION)
+    return full_train_accuracy - summary.loc[1.0, "accuracy_mean"]
 
 
 def save_figure(summary, slope, intercept, path):
-    figure, axis = plt.subplots(figsize=(6, 4))
-    axis.errorbar(summary.index, summary["accuracy_mean"], yerr=summary["accuracy_std"],
-                  fmt="o", capsize=3, label="CV accuracy (mean ± std over folds)")
     fractions = np.linspace(min(TRAINING_FRACTIONS), FULL_TRAIN_FRACTION, 50)
-    axis.plot(fractions, intercept + slope * np.log(fractions), "--",
-              label="log-linear fit")
+    fitted_accuracy = extrapolated_accuracy(slope, intercept, fractions)
+
+    figure, axis = plt.subplots(figsize=(6, 4))
+    axis.errorbar(summary.index, summary["accuracy_mean"], yerr=summary["accuracy_std"], fmt="o", capsize=3, label="CV accuracy (mean ± std over folds)")
+    axis.plot(fractions, fitted_accuracy, "--", label="log-linear fit")
     axis.axvline(FULL_TRAIN_FRACTION, color="gray", linewidth=0.8)
-    axis.set(xlabel="Fraction of the vessels of a fold's training part",
-             ylabel="Accuracy", title="LightGBM learning curve (approach 1)")
+    axis.set(xlabel="Fraction of the vessels of a fold's training part", ylabel="Accuracy", title="LightGBM learning curve (approach 1)")
     axis.grid(alpha=0.25)
     axis.legend()
     figure.tight_layout()
@@ -92,8 +88,7 @@ def save_figure(summary, slope, intercept, path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--vessel-weight-exponent", type=float, default=0.0,
-                        help="same exponent as the approach 1 model to study (0 = unweighted)")
+    parser.add_argument("--vessel-weight-exponent", type=float, default=0.0, help="same exponent as the approach 1 model to study (0 = unweighted)")
     args = parser.parse_args()
 
     train_tracks, train_static, train_labels, _, _ = load_data()
@@ -111,10 +106,11 @@ def main():
     print(summary.round(4).to_string())
 
     slope, intercept = fit_log_linear(summary)
-    extrapolated_accuracy = intercept + slope * np.log(FULL_TRAIN_FRACTION)
-    print(f"\nGain per doubling of the vessels: {slope * np.log(2):+.4f}")
-    print(f"Extrapolated accuracy with all training vessels: {extrapolated_accuracy:.4f} "
-          f"(CV at 100% of a fold: {summary.loc[1.0, 'accuracy_mean']:.4f})")
+    full_train_accuracy = extrapolated_accuracy(slope, intercept, FULL_TRAIN_FRACTION)
+    gain_per_doubling = slope * np.log(2)
+    cv_accuracy = summary.loc[1.0, "accuracy_mean"]
+    print(f"\nGain per doubling of the vessels: {gain_per_doubling:+.4f}")
+    print(f"Extrapolated accuracy with all training vessels: {full_train_accuracy:.4f} (CV at 100% of a fold: {cv_accuracy:.4f})")
 
     figure_path = FIGURES_DIR / "learning_curve_lgbm.pdf"
     save_figure(summary, slope, intercept, figure_path)

@@ -36,5 +36,32 @@ features_lgbm
   CV: accuracy=0.8201 ± 0.0103  brier=0.2671 ± 0.0160
 Predictions saved: results/oof_features_lgbm.csv, results/test_features_lgbm.csv
 
-Best model: lgbm (CV accuracy 0.8201)
-Submission written: /mnt/c/Users/Thomas/Documents/Université/science_info/26-27/introduction_to_machine_learning/projet/repo/projet3/submissions/2026-12-10_features_lgbm.csv (8811 tracks, estimated accuracy 0.8201)
+features_lgbm_seeds
+  fold 0: accuracy=0.8169  brier=0.2768
+  fold 1: accuracy=0.8198  brier=0.2640
+  fold 2: accuracy=0.8079  brier=0.2866
+  fold 3: accuracy=0.8268  brier=0.2588
+  fold 4: accuracy=0.8324  brier=0.2458
+  CV: accuracy=0.8208 ± 0.0094  brier=0.2664 ± 0.0158
+Predictions saved: results/oof_features_lgbm_seeds.csv, results/test_features_lgbm_seeds.csv
+
+features_lgbm_vessel_sqrt
+  fold 0: accuracy=0.8120  brier=0.2827
+  fold 1: accuracy=0.8176  brier=0.2684
+  fold 2: accuracy=0.8062  brier=0.2893
+  fold 3: accuracy=0.8288  brier=0.2598
+  fold 4: accuracy=0.8339  brier=0.2517
+  CV: accuracy=0.8197 ± 0.0115  brier=0.2704 ± 0.0156
+Predictions saved: results/oof_features_lgbm_vessel_sqrt.csv, results/test_features_lgbm_vessel_sqrt.csv
+
+features_lgbm_vessel_inverse
+  fold 0: accuracy=0.8047  brier=0.2888
+  fold 1: accuracy=0.8139  brier=0.2751
+  fold 2: accuracy=0.8047  brier=0.2942
+  fold 3: accuracy=0.8259  brier=0.2643
+  fold 4: accuracy=0.8281  brier=0.2568
+  CV: accuracy=0.8155 ± 0.0112  brier=0.2758 ± 0.0158
+Predictions saved: results/oof_features_lgbm_vessel_inverse.csv, results/test_features_lgbm_vessel_inverse.csv
+
+Best model: lgbm_seeds (CV accuracy 0.8208)
+Submission written: /mnt/c/Users/Thomas/Documents/Université/science_info/26-27/introduction_to_machine_learning/projet/repo/projet3/submissions/2026-12-10_features_lgbm_seeds.csv (8811 tracks, estimated accuracy 0.8208)

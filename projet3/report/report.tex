@@ -1,0 +1,76 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=20mm,includeheadfoot,headheight=20pt,headsep=6mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\graphicspath{{figures/}}
+
+\newcommand{\StudentNames}{Aurian Borzée (s224392), Angélique Fontenelle (s2301647), Thomas Noël (s194057)}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small ELEN0062 -- Project 3}
+\fancyhead[R]{\small 2026--2027}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\begin{document}
+
+\begin{center}
+  {\large\bfseries Project 3 - Vessel Type Classification}\par
+  {\small\StudentNames}
+\end{center}
+
+\section{Introduction}
+\input{sections/introduction}
+
+\section{Data analysis and preprocessing}
+\input{sections/data}
+
+\section{Model selection and assessment}
+\input{sections/methodology}
+
+\section{Investigated approaches}
+\subsection{Approach 1: hand-crafted features and tree ensembles}
+\input{sections/approach_features}
+
+\subsection{Approach 2: sequence model (1D-CNN)}
+\input{sections/approach_sequence}
+
+\subsection{Approach 3: resampled series and distance-based models}
+\input{sections/approach_distance}
+
+\subsection{Final ensemble}
+\input{sections/ensemble}
+
+\section{Results}
+\input{sections/results}
+
+\section{Discussion}
+\input{sections/discussion}
+
+\section{Conclusion}
+\input{sections/conclusion}
+
+% \bibliographystyle{plain}
+% \bibliography{references}
+
+\clearpage
+\section*{AI-use declaration}
+\input{sections/ai_declaration}
+
+\end{document}

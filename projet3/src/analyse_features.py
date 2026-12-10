@@ -1,5 +1,5 @@
-# Error analysis for approach 1: per-class accuracy, confusion matrix,
-# RF + LightGBM average, and permutation importance of the features.
+# Error analysis for approach 1: per-class accuracy, confusion matrix, RF + LightGBM average,
+# and permutation importance of the features.
 # Run from projet3/ after src.approach_features: python -m src.analyse_features
 import matplotlib
 matplotlib.use("Agg")
@@ -9,8 +9,7 @@ from lightgbm import LGBMClassifier
 from sklearn.inspection import permutation_importance
 
 from src.approach_features import LGBM_PARAMS, build_features
-from src.common import (CLASSES, PROJECT_ROOT, RANDOM_SEED, RESULTS_DIR, clean_tracks, evaluate,
-                        load_data, load_folds, load_predictions)
+from src.common import CLASSES, PROJECT_ROOT, RANDOM_SEED, RESULTS_DIR, clean_tracks, evaluate, load_data, load_folds, load_predictions
 
 APPROACH_NAMES = ["features_rf", "features_extratrees", "features_lgbm"]
 FIGURES_DIR = PROJECT_ROOT / "report" / "figures"
@@ -30,9 +29,11 @@ def per_class_accuracy(true_labels, predictions):
 
 def print_most_confused_pairs(confusion, n_pairs=6):
     pairs = confusion.stack()
-    pairs = pairs[pairs.index.get_level_values(0) != pairs.index.get_level_values(1)]
+    true_classes = pairs.index.get_level_values(0)
+    predicted_classes = pairs.index.get_level_values(1)
+    errors = pairs[true_classes != predicted_classes]
     print("\nMost frequent confusions (true -> predicted, share of the true class):")
-    print(pairs.sort_values(ascending=False).head(n_pairs).round(3).to_string())
+    print(errors.sort_values(ascending=False).head(n_pairs).round(3).to_string())
 
 
 def save_confusion_figure(confusion, path):
@@ -55,14 +56,12 @@ def save_confusion_figure(confusion, path):
 
 
 def lgbm_permutation_importance(X_train, y_train, folds):
-    # Fit on four folds, measure the accuracy drop on the held-out one
+    # Fitted on four folds, accuracy drop measured on the held-out one
     is_validation = (folds == IMPORTANCE_FOLD).to_numpy()
     model = LGBMClassifier(**LGBM_PARAMS)
     model.fit(X_train[~is_validation], y_train[~is_validation])
 
-    result = permutation_importance(model, X_train[is_validation], y_train[is_validation],
-                                    scoring="accuracy", n_repeats=IMPORTANCE_REPEATS,
-                                    random_state=RANDOM_SEED)
+    result = permutation_importance(model, X_train[is_validation], y_train[is_validation], scoring="accuracy", n_repeats=IMPORTANCE_REPEATS, random_state=RANDOM_SEED)
     importance = pd.DataFrame({
         "accuracy_drop_mean": result.importances_mean,
         "accuracy_drop_std": result.importances_std,
@@ -76,13 +75,13 @@ def main():
 
     print("Per-class accuracy (out-of-fold):")
     oof_by_approach = {}
-    accuracy_table = {}
+    accuracy_by_approach = {}
     for approach_name in APPROACH_NAMES:
         oof_probabilities, _ = load_predictions(approach_name)
         oof_by_approach[approach_name] = oof_probabilities
         predictions = predicted_labels(oof_probabilities)
-        accuracy_table[approach_name] = per_class_accuracy(true_labels, predictions)
-    accuracy_table = pd.DataFrame(accuracy_table)
+        accuracy_by_approach[approach_name] = per_class_accuracy(true_labels, predictions)
+    accuracy_table = pd.DataFrame(accuracy_by_approach)
     accuracy_table["n_tracks"] = true_labels.value_counts()
     print(accuracy_table.round(3).to_string())
 
@@ -99,9 +98,9 @@ def main():
     print(f"\nFigure saved: {figure_path}")
 
     print("\nAverage of RF and LightGBM probabilities:")
-    average_probabilities = (oof_by_approach["features_rf"] + oof_by_approach["features_lgbm"]) / 2
-    for name, probabilities in [("lgbm", oof_by_approach["features_lgbm"]),
-                                ("rf + lgbm", average_probabilities)]:
+    lgbm_probabilities = oof_by_approach["features_lgbm"]
+    average_probabilities = (oof_by_approach["features_rf"] + lgbm_probabilities) / 2
+    for name, probabilities in [("lgbm", lgbm_probabilities), ("rf + lgbm", average_probabilities)]:
         scores = evaluate(probabilities, true_labels.loc[probabilities.index])
         print(f"  {name:10s} accuracy={scores['accuracy']:.4f}  brier={scores['brier']:.4f}")
 

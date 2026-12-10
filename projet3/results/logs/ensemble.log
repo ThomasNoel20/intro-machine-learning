@@ -18,7 +18,7 @@ sequence_cnn                        0.128        0.151                 0.178    
 Combiners (nested CV):
   weighted_average               accuracy=0.8211 ± 0.0111  brier=0.2582 ± 0.0138
   weighted_average_class_scaled  accuracy=0.8214 ± 0.0107  brier=0.2570 ± 0.0136
-  stacking_logreg                accuracy=0.8201 ± 0.0091  brier=0.2607 ± 0.0125
+  stacking_logreg                accuracy=0.8197 ± 0.0091  brier=0.2606 ± 0.0126
 
 Selected combiner: weighted_average_class_scaled
 Estimated test accuracy: 0.8214 (nested CV) +0.0093 (training on all vessels) = 0.8307
