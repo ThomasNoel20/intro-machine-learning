@@ -5,7 +5,7 @@ import argparse
 import numpy as np
 import pandas as pd
 from lightgbm import LGBMClassifier
-from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
+from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier, VotingClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import make_pipeline
 
@@ -25,6 +25,10 @@ KM_PER_DEGREE_LON_AT_EQUATOR = 111.32
 # 1 = every vessel weighs the same. The learning curve shows the model is limited by the number
 # of distinct vessels, and vessels with many near-identical tracks (ferries) dominate otherwise.
 VESSEL_WEIGHT_EXPONENTS = {"lgbm_vessel_sqrt": 0.5, "lgbm_vessel_inverse": 1.0}
+
+# lgbm_seeds averages LightGBM models that differ only by their seed (row and column subsampling):
+# lower variance, useful since the learning curve shows the model is limited by the data
+N_LGBM_SEEDS = 5
 
 LGBM_PARAMS = {
     "n_estimators": 800,
@@ -245,11 +249,16 @@ def make_models():
     extra_trees = ExtraTreesClassifier(n_estimators=500, min_samples_leaf=2,
                                        n_jobs=-1, random_state=RANDOM_SEED)
     lightgbm = LGBMClassifier(**LGBM_PARAMS)
+    lightgbm_seeds = VotingClassifier(
+        [(f"seed_{seed}", LGBMClassifier(**{**LGBM_PARAMS, "random_state": seed}))
+         for seed in range(RANDOM_SEED, RANDOM_SEED + N_LGBM_SEEDS)],
+        voting="soft")
     # RF and ExtraTrees get an imputer; LightGBM handles NaN natively
     return {
         "rf": make_pipeline(SimpleImputer(strategy="median", add_indicator=True), random_forest),
         "extratrees": make_pipeline(SimpleImputer(strategy="median", add_indicator=True), extra_trees),
         "lgbm": lightgbm,
+        "lgbm_seeds": lightgbm_seeds,
         **{name: LGBMClassifier(**LGBM_PARAMS) for name in VESSEL_WEIGHT_EXPONENTS},
     }
 

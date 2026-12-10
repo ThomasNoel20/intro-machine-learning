@@ -51,3 +51,7 @@ date,approach,description,cv_accuracy_mean,cv_accuracy_std,cv_brier_mean,cv_brie
 2026-12-10 15:52,features_lgbm_vessel_inverse,"52 hand-crafted features, lgbm_vessel_inverse",0.8155,0.0112,0.2758,0.0158
 2026-12-10 15:56,ensemble_weighted_average,"weighted_average of features_lgbm, features_rf, distance_svm_rbf_c10, distance_mlp, sequence_cnn (nested CV)",0.8202,0.0106,0.2585,0.014
 2026-12-10 15:56,ensemble_stacking_logreg,"stacking_logreg of features_lgbm, features_rf, distance_svm_rbf_c10, distance_mlp, sequence_cnn (nested CV)",0.819,0.0087,0.2608,0.0123
+2026-12-10 16:30,features_lgbm_seeds,"52 hand-crafted features, lgbm_seeds",0.8208,0.0094,0.2664,0.0158
+2026-12-10 16:34,ensemble_weighted_average,"weighted_average of features_lgbm_seeds, features_rf, distance_svm_rbf_c10, distance_mlp, sequence_cnn (nested CV)",0.8211,0.0111,0.2582,0.0138
+2026-12-10 16:34,ensemble_weighted_average_class_scaled,"weighted_average_class_scaled of features_lgbm_seeds, features_rf, distance_svm_rbf_c10, distance_mlp, sequence_cnn (nested CV)",0.8214,0.0107,0.257,0.0136
+2026-12-10 16:34,ensemble_stacking_logreg,"stacking_logreg of features_lgbm_seeds, features_rf, distance_svm_rbf_c10, distance_mlp, sequence_cnn (nested CV)",0.8201,0.0091,0.2607,0.0125

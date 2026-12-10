@@ -1,11 +1,13 @@
 # Final ensemble: combines the out-of-fold probabilities of the three approaches.
 # Run from projet3/ after the approaches: python -m src.ensemble
 #
-# Two combiners are compared, both assessed with nested cross-validation on the
+# Three combiners are compared, all assessed with nested cross-validation on the
 # common folds (combiner fitted on 4 folds, evaluated on the 5th), so that the
 # reported score is not biased by the weight fitting:
 #   - weighted_average: convex combination of the probabilities, weights chosen
 #     to minimise the Brier score;
+#   - weighted_average_class_scaled: the same, then one factor per class (prior shift)
+#     fitted on the combined probabilities, against the under-prediction of Passenger;
 #   - stacking_logreg: multinomial logistic regression on the log-probabilities.
 # The estimated test accuracy adds to the nested CV accuracy the gain expected from training on
 # all vessels instead of 80% of them, taken from the learning curve of approach 1
@@ -90,7 +92,38 @@ def predict_average(weights, member_probabilities):
 
 
 # ----------------------------------------------------------------------------
-# Combiner 2: stacking with a logistic regression
+# Combiner 2: weighted average + per-class factors
+# ----------------------------------------------------------------------------
+
+def scale_classes(probabilities, class_factors):
+    scaled_probabilities = probabilities * class_factors
+    return scaled_probabilities / scaled_probabilities.sum(axis=1, keepdims=True)
+
+
+def fit_class_factors(probabilities, y):
+    one_hot_truth = np.eye(len(CLASSES))[y]
+
+    def objective(log_factors):
+        return brier_score(scale_classes(probabilities, np.exp(log_factors)), one_hot_truth)
+
+    result = minimize(objective, np.zeros(len(CLASSES)), method="Nelder-Mead",
+                      options={"maxiter": 4000, "xatol": 1e-4, "fatol": 1e-7})
+    return np.exp(result.x)
+
+
+def fit_scaled_average(member_probabilities, y):
+    weights = fit_average_weights(member_probabilities, y)
+    class_factors = fit_class_factors(predict_average(weights, member_probabilities), y)
+    return weights, class_factors
+
+
+def predict_scaled_average(fitted, member_probabilities):
+    weights, class_factors = fitted
+    return scale_classes(predict_average(weights, member_probabilities), class_factors)
+
+
+# ----------------------------------------------------------------------------
+# Combiner 3: stacking with a logistic regression
 # ----------------------------------------------------------------------------
 
 def stacking_inputs(member_probabilities):
@@ -118,6 +151,7 @@ def predict_stacking(model, member_probabilities):
 
 COMBINERS = {
     "weighted_average": (fit_average_weights, predict_average),
+    "weighted_average_class_scaled": (fit_scaled_average, predict_scaled_average),
     "stacking_logreg": (fit_stacking, predict_stacking),
 }
 
@@ -183,7 +217,7 @@ def main():
         combined_oof = nested_cross_validation(combiner_name, oof_stack, y, folds)
         fold_metrics = evaluate_per_fold(combined_oof, labels, folds)
         scores[combiner_name] = (fold_metrics, combined_oof)
-        print(f"  {combiner_name:<24} accuracy={fold_metrics['accuracy'].mean():.4f} ± "
+        print(f"  {combiner_name:<30} accuracy={fold_metrics['accuracy'].mean():.4f} ± "
               f"{fold_metrics['accuracy'].std():.4f}  brier={fold_metrics['brier'].mean():.4f} ± "
               f"{fold_metrics['brier'].std():.4f}")
         log_experiment(f"ensemble_{combiner_name}",
@@ -203,9 +237,13 @@ def main():
     # Refit the selected combiner on all out-of-fold predictions, apply it to the test members
     fit, predict = COMBINERS[best_name]
     fitted = fit(oof_stack, y)
-    if best_name == "weighted_average":
+    if best_name != "stacking_logreg":
+        weights = fitted if best_name == "weighted_average" else fitted[0]
         print("Final weights: " + ", ".join(f"{name}={weight:.3f}"
-                                            for name, weight in zip(member_names, fitted)))
+                                            for name, weight in zip(member_names, weights)))
+    if best_name == "weighted_average_class_scaled":
+        print("Class factors: " + ", ".join(f"{class_name}={factor:.3f}"
+                                            for class_name, factor in zip(CLASSES, fitted[1])))
     test_probabilities = predict(fitted, test_stack)
     test_probabilities /= test_probabilities.sum(axis=1, keepdims=True)
 

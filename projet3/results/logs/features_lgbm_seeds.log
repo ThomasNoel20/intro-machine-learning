@@ -1,0 +1,22 @@
+clean_tracks: 0 duplicates removed, 4 spikes removed in 4 tracks, 4722 gaps > 15 min flagged
+clean_tracks: 0 duplicates removed, 1 spikes removed in 1 tracks, 2123 gaps > 15 min flagged
+
+Features: train (20559, 52), test (8811, 52)
+Most missing features:
+drift_max                          0.274
+drift_mean                         0.274
+turn_rate_change_between_halves    0.189
+cruise_sog_std                     0.183
+cruise_sog_median                  0.151
+
+features_lgbm_seeds
+  fold 0: accuracy=0.8169  brier=0.2768
+  fold 1: accuracy=0.8198  brier=0.2640
+  fold 2: accuracy=0.8079  brier=0.2866
+  fold 3: accuracy=0.8268  brier=0.2588
+  fold 4: accuracy=0.8324  brier=0.2458
+  CV: accuracy=0.8208 ± 0.0094  brier=0.2664 ± 0.0158
+Predictions saved: results/oof_features_lgbm_seeds.csv, results/test_features_lgbm_seeds.csv
+
+Best model: lgbm_seeds (CV accuracy 0.8208)
+Submission written: /mnt/c/Users/Thomas/Documents/Université/science_info/26-27/introduction_to_machine_learning/projet/repo/projet3/submissions/2026-12-10_features_lgbm_seeds.csv (8811 tracks, estimated accuracy 0.8208)
