@@ -1,6 +1,4 @@
-# Clean results/experiments.csv: keep only the latest run of each approach.
-# The original file is kept as results/experiments_raw.csv.
-# Run from projet3/: python -m src.clean_experiments
+
 import shutil
 
 import pandas as pd
@@ -9,7 +7,6 @@ from src.common import RESULTS_DIR
 
 EXPERIMENTS_PATH = RESULTS_DIR / "experiments.csv"
 BACKUP_PATH = RESULTS_DIR / "experiments_raw.csv"
-# "current" only repeats the setting already in LGBM_PARAMS
 DROPPED_APPROACHES = ["features_lgbm_current"]
 
 

@@ -1,5 +1,4 @@
-# Error analysis for approach 2: learning curves and out-of-fold confusion matrix.
-# Run from projet3/ after src.approach_sequence: python -m src.analyse_sequence
+
 import json
 
 import matplotlib

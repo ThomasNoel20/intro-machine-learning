@@ -1,16 +1,4 @@
-# Approach 3: tracks resampled to a fixed length + distance/kernel models (kNN, SVM, logistic regression).
-# Run from projet3/: python -m src.approach_distance [--models knn_k10 svm_rbf_c10 ...] [--no-submission]
-#
-# Each track becomes a fixed-size vector made of five blocks:
-#   - shape:      the trajectory in a local frame (km), centred and rotated along the direction of travel,
-#                 resampled on a regular time grid
-#   - speed:      the speed over ground resampled on the same time grid
-#   - summary:    global statistics of the movement (speed, extent, straightness, ...)
-#   - geography:  where the track is (mean position), lost by the centring of the shape block
-#   - static:     ship dimensions from common.static_features()
-# After standardisation, each block is rescaled so that it weighs BLOCK_WEIGHTS[block] in the
-# Euclidean distance, whatever its number of columns (otherwise the 3 x N_POINTS resampled
-# columns would dominate kNN and the RBF kernel).
+
 import argparse
 
 import numpy as np
@@ -29,10 +17,10 @@ from src.common import RANDOM_SEED, clean_tracks, cross_validate_probabilities, 
 
 APPROACH_PREFIX = "distance"
 
-N_POINTS = 20                       # resampling points per series (tracks have 10 to 37 positions)
+N_POINTS = 20
 KM_PER_DEGREE_LAT = 110.57
 KM_PER_DEGREE_LON_AT_EQUATOR = 111.32
-MIN_NET_DISPLACEMENT_KM = 0.5       # below this, the start->end direction is noise: use the main axis instead
+MIN_NET_DISPLACEMENT_KM = 0.5
 
 BLOCK_WEIGHTS = {
     "shape": 1.0,
@@ -44,7 +32,6 @@ BLOCK_WEIGHTS = {
 
 
 def to_local_km(lat, lon):
-    # Equirectangular projection around the mean position (tracks span a few km to a few tens of km)
     lat_center = lat.mean()
     lon_center = lon.mean()
     cos_lat_center = np.cos(np.radians(lat_center))
@@ -56,7 +43,6 @@ def to_local_km(lat, lon):
 
 
 def travel_direction_angle(x_km, y_km):
-    # Start->end direction if the vessel really moved, else the main axis of the positions
     delta_x = x_km[-1] - x_km[0]
     delta_y = y_km[-1] - y_km[0]
     if np.hypot(delta_x, delta_y) >= MIN_NET_DISPLACEMENT_KM:
@@ -70,7 +56,6 @@ def travel_direction_angle(x_km, y_km):
 
 
 def rotate_along_travel(x_km, y_km):
-    # The direction of travel becomes the +x axis: the shape no longer depends on the heading
     angle = travel_direction_angle(x_km, y_km)
     cos_angle = np.cos(-angle)
     sin_angle = np.sin(-angle)
@@ -80,8 +65,7 @@ def rotate_along_travel(x_km, y_km):
 
 
 def resample_on_time_grid(times, values, time_grid):
-    # Interpolation on time, not on the position index, so that gaps keep their duration.
-    # Missing values are skipped; an all-missing series stays NaN and is imputed later.
+
     is_valid = ~np.isnan(values)
     n_valid = is_valid.sum()
     if n_valid == 0:
@@ -187,7 +171,6 @@ def build_features(tracks, static):
     features = pd.concat(blocks.values(), axis=1, join="outer")
     features = features.sort_index()
     features = features.replace([np.inf, -np.inf], np.nan)
-    # One row per track, even for a track without positions
     features = features.loc[static.index.sort_values()]
 
     block_of_column = {}
@@ -198,7 +181,6 @@ def build_features(tracks, static):
 
 
 def column_weights(columns, block_of_column):
-    # Each block gets a total squared weight of BLOCK_WEIGHTS[block] in the Euclidean distance
     block_sizes = pd.Series(block_of_column).value_counts()
     weights = []
     for column in columns:
@@ -212,9 +194,7 @@ def weight_columns(X, weights):
 
 
 class VesselGroupedKFold:
-    # Internal folds of the SVM calibration, grouped by vessel like the outer folds, so that the
-    # Platt scaling is not fitted on vessels the SVM has already seen. Groups are read from the
-    # track_id index, kept by the pipeline with set_output(transform="pandas").
+
     def __init__(self, vessel_of_track, n_splits=5):
         self.vessel_of_track = vessel_of_track
         self.n_splits = n_splits
@@ -239,14 +219,11 @@ def make_models(weights, vessel_of_track):
         knn = KNeighborsClassifier(n_neighbors=n_neighbors, weights="distance", n_jobs=-1)
         models[f"knn_k{n_neighbors}"] = distance_pipeline(knn)
 
-    # Grid C in {1, 5, 10, 30} already run, plateau from C=5. Platt scaling replaces
-    # SVC(probability=True), deprecated in sklearn 1.9.
     svm = SVC(kernel="rbf", C=10.0, gamma="scale")
     calibrated_svm = CalibratedClassifierCV(svm, method="sigmoid", cv=VesselGroupedKFold(vessel_of_track), ensemble=False)
     models["svm_rbf_c10"] = distance_pipeline(calibrated_svm).set_output(transform="pandas")
 
     models["logreg"] = distance_pipeline(LogisticRegression(max_iter=2000, C=1.0))
-    # Not a distance method: non-linear reference on the same representation
     mlp = MLPClassifier(hidden_layer_sizes=(100, 50), max_iter=500, early_stopping=True, random_state=RANDOM_SEED)
     models["mlp"] = distance_pipeline(mlp)
     return models

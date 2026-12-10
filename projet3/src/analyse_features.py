@@ -1,6 +1,4 @@
-# Error analysis for approach 1: per-class accuracy, confusion matrix, RF + LightGBM average,
-# and permutation importance of the features.
-# Run from projet3/ after src.approach_features: python -m src.analyse_features
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -56,7 +54,6 @@ def save_confusion_figure(confusion, path):
 
 
 def lgbm_permutation_importance(X_train, y_train, folds):
-    # Fitted on four folds, accuracy drop measured on the held-out one
     is_validation = (folds == IMPORTANCE_FOLD).to_numpy()
     model = LGBMClassifier(**LGBM_PARAMS)
     model.fit(X_train[~is_validation], y_train[~is_validation])

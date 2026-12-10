@@ -1,8 +1,4 @@
-# Learning curve of approach 1 (LightGBM): CV accuracy when each training part keeps only a
-# fraction of its vessels. A curve still rising at 100% means more data would help; a flat one
-# means the features are the limit. The log-linear fit also extrapolates the accuracy of the
-# final model, trained on all vessels (1 / (1 - 1/N_FOLDS) = 1.25 times a fold's training part).
-# Run from projet3/: python -m src.learning_curve_lgbm [--vessel-weight-exponent A]
+
 import argparse
 
 import matplotlib
@@ -27,7 +23,6 @@ def learning_curve(X_train, y_train, vessel_of_track, folds, sample_weight):
     for fold in sorted(folds.unique()):
         is_validation = (folds == fold).to_numpy()
         training_vessels = vessel_of_track[~is_validation].unique()
-        # Nested subsets: the 40% vessels are included in the 60%, and so on
         shuffled_vessels = rng.permutation(training_vessels)
 
         for fraction in TRAINING_FRACTIONS:

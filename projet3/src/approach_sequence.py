@@ -1,5 +1,4 @@
-# Approach 2: per-position sequences + 1D-CNN (PyTorch).
-# Run from projet3/: python -m src.approach_sequence [--epochs N]
+
 import argparse
 import json
 
@@ -37,7 +36,6 @@ def add_sequence_columns(tracks):
     tracks["lat_relative"] = tracks["lat"] - by_track["lat"].transform("first")
     tracks["lon_relative"] = tracks["lon"] - by_track["lon"].transform("first")
 
-    # No previous observation at the start of each track
     is_first_position = by_track.cumcount() == 0
     tracks.loc[is_first_position, ["delta_time_s", "step_distance_km"]] = 0.0
 
@@ -75,13 +73,11 @@ def build_features(tracks, static):
 
 
 def fit_temporal_scaler(X, mask):
-    # Fitted on the real observations of the training part of a fold only
     observed_continuous = X[mask][:, :len(CONTINUOUS)]
     return StandardScaler().fit(observed_continuous)
 
 
 def transform_sequences(X, mask, scaler):
-    # Missing continuous values become the normalized mean (0); padding stays 0
     result = np.zeros_like(X)
     observed = X[mask].copy()
     observed[:, :len(CONTINUOUS)] = scaler.transform(observed[:, :len(CONTINUOUS)])
@@ -108,12 +104,11 @@ class SequenceCNN(nn.Module):
         )
 
     def forward(self, temporal, static, mask):
-        # Conv1d expects (batch, channels, time)
         x = temporal.transpose(1, 2)
         m = mask.unsqueeze(1).to(x.dtype)
         x = torch.relu(self.conv1(x * m)) * m
         x = torch.relu(self.conv2(x)) * m
-        # Mean over the valid time steps, for every filter
+
         n_valid_steps = m.sum(dim=2).clamp_min(1)
         x = x.sum(dim=2) / n_valid_steps
         s = self.static_branch(static)
@@ -161,7 +156,6 @@ def fit_predict(train_data, y_train, prediction_data, epochs, y_val=None):
     X_train, S_train, mask_train = train_data
     X_pred, S_pred, mask_pred = prediction_data
 
-    # Preprocessing fitted on the training data only
     scaler = fit_temporal_scaler(X_train, mask_train)
     X_train = transform_sequences(X_train, mask_train, scaler)
     X_pred = transform_sequences(X_pred, mask_pred, scaler)
@@ -182,7 +176,6 @@ def fit_predict(train_data, y_train, prediction_data, epochs, y_val=None):
     for _ in range(epochs):
         train_epoch(model, train_loader, optimizer, loss_fn)
         if y_val is not None:
-            # Both losses at the same weights, without dropout; fork_rng keeps the training RNG unchanged
             with torch.random.fork_rng(devices=[]):
                 train_loss = evaluate_loss(model, train_eval_loader, loss_fn)
                 val_loss = evaluate_loss(model, val_loader, loss_fn)
@@ -236,7 +229,6 @@ def main():
     brier = fold_metrics["brier"].mean()
     print(f"  CV: accuracy={accuracy:.4f}  brier={brier:.4f}")
 
-    # Refit on all training tracks, as in common.cross_validate_probabilities
     test, _ = fit_predict(train_data, y, test_data, args.epochs)
     oof_probabilities = pd.DataFrame(oof, index=ids, columns=PROBABILITY_COLUMNS)
     test_probabilities = pd.DataFrame(test, index=test_static.index, columns=PROBABILITY_COLUMNS)

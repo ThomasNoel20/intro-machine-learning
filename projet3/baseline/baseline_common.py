@@ -1,6 +1,4 @@
-# Starter baseline (mean speed + length, 1-NN) rewritten on top of src/common.py.
-# End-to-end check of the shared contract.
-# Run from projet3/: python -m baseline.baseline_common
+
 import pandas as pd
 from sklearn.impute import SimpleImputer
 from sklearn.neighbors import KNeighborsClassifier

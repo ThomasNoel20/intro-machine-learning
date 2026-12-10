@@ -186,7 +186,6 @@ def evaluate_per_fold(oof_probabilities, true_labels, folds):
 
 
 def probabilities_in_class_order(fitted_model, X):
-    # predict_proba columns follow fitted_model.classes_; a class absent from training gets 0
     raw_probabilities = fitted_model.predict_proba(X)
     ordered_probabilities = np.zeros((len(X), len(CLASSES)))
     for k, class_name in enumerate(fitted_model.classes_):
@@ -195,7 +194,6 @@ def probabilities_in_class_order(fitted_model, X):
 
 
 def _weight_params(sample_weight, rows):
-    # No argument at all when unweighted: Pipeline and kNN reject sample_weight=None
     if sample_weight is None:
         return {}
     return {"sample_weight": np.asarray(sample_weight)[rows]}

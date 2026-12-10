@@ -1,5 +1,4 @@
-# Approach 1: hand-crafted features per track + tree models (RF, ExtraTrees, LightGBM).
-# Run from projet3/: python -m src.approach_features [--models rf extratrees lgbm ...]
+
 import argparse
 
 import numpy as np
@@ -19,9 +18,8 @@ STRONG_ACCELERATION_KN_PER_MIN = 0.5
 KM_PER_DEGREE_LAT = 110.57
 KM_PER_DEGREE_LON_AT_EQUATOR = 111.32
 
-# Track weight n_tracks_of_vessel ** -exponent: 0.5 = a vessel weighs sqrt(n_tracks), 1 = every vessel weighs the same
 VESSEL_WEIGHT_EXPONENTS = {"lgbm_vessel_sqrt": 0.5, "lgbm_vessel_inverse": 1.0}
-# lgbm_seeds: LightGBM models differing only by the seed of their row and column subsampling
+
 N_LGBM_SEEDS = 5
 
 LGBM_PARAMS = {
@@ -40,7 +38,6 @@ LGBM_PARAMS = {
 
 
 def wrap_angle_deg(angle):
-    # Angle difference mapped to [-180, 180)
     return (angle + 180) % 360 - 180
 
 
@@ -174,7 +171,7 @@ def time_features(tracks):
 
 
 def evolution_features(tracks):
-    # Change between the first and second half of the track (e.g. transit then fishing)
+
     by_track = tracks.groupby("track_id")
     t_start = by_track["t"].transform("min")
     t_end = by_track["t"].transform("max")
@@ -239,7 +236,6 @@ def make_models():
         seed_models.append((f"seed_{seed}", LGBMClassifier(**seed_params)))
     lightgbm_seeds = VotingClassifier(seed_models, voting="soft")
 
-    # RF and ExtraTrees need an imputer; LightGBM handles NaN natively
     models = {
         "rf": make_pipeline(SimpleImputer(strategy="median", add_indicator=True), random_forest),
         "extratrees": make_pipeline(SimpleImputer(strategy="median", add_indicator=True), extra_trees),

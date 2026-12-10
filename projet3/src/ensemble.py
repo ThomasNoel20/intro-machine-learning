@@ -1,14 +1,4 @@
-# Final ensemble: combines the out-of-fold probabilities of the three approaches.
-# Run from projet3/ after the approaches: python -m src.ensemble [--members ...] [--no-submission]
-#
-# Three combiners are compared with nested cross-validation on the common folds (combiner fitted
-# on 4 folds, evaluated on the 5th), so that the reported score is not biased by the fitting:
-#   - weighted_average: convex combination of the probabilities, weights minimising the Brier score;
-#   - weighted_average_class_scaled: the same, then one factor per class (prior shift);
-#   - stacking_logreg: multinomial logistic regression on the log-probabilities.
-# The estimated test accuracy adds to the nested CV accuracy the gain expected from training on
-# all vessels instead of 80% of them, taken from the learning curve of approach 1, which carries
-# most of the ensemble weight.
+
 import argparse
 
 import numpy as np
@@ -54,7 +44,6 @@ def load_members(member_names):
 
 
 def weights_from_parameters(parameters):
-    # Softmax keeps the weights positive and summing to 1
     exponentials = np.exp(parameters - parameters.max())
     return exponentials / exponentials.sum()
 
@@ -222,7 +211,6 @@ def main():
     print(f"\nSelected combiner: {best_name}")
     print(f"Estimated test accuracy: {cv_accuracy:.4f} (nested CV) {training_size_gain:+.4f} (training on all vessels) = {estimated_accuracy:.4f}")
 
-    # Final combiner fitted on all out-of-fold predictions, applied to the test predictions of the members
     fit, predict = COMBINERS[best_name]
     fitted = fit(oof_stack, y)
     print_fitted_combiner(best_name, fitted, member_names)

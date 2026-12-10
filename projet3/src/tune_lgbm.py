@@ -1,12 +1,10 @@
-# Compare a few LightGBM settings on the shared folds (approach 1 features).
-# Run from projet3/: python -m src.tune_lgbm
+
 import pandas as pd
 from lightgbm import LGBMClassifier
 
 from src.approach_features import LGBM_PARAMS, build_features
 from src.common import clean_tracks, cross_validate_probabilities, load_data, load_folds, log_experiment
 
-# Each setting overrides LGBM_PARAMS; "current" is the setting kept in LGBM_PARAMS
 SETTINGS = {
     "current": {},
     "fewer_trees": {"n_estimators": 200},
