@@ -1,0 +1,8 @@
+  fold 0: accuracy=0.4864  brier=1.0272
+  fold 1: accuracy=0.5084  brier=0.9832
+  fold 2: accuracy=0.4985  brier=1.0029
+  fold 3: accuracy=0.4954  brier=1.0092
+  fold 4: accuracy=0.4946  brier=1.0107
+  CV: accuracy=0.4967 ± 0.0079  brier=1.0067 ± 0.0159
+Predictions saved: results/oof_baseline_1nn.csv, results/test_baseline_1nn.csv
+Submission written: /mnt/c/Users/Thomas/Documents/Université/science_info/26-27/introduction_to_machine_learning/projet/repo/projet3/submissions/baseline_1nn.csv (8811 tracks, estimated accuracy 0.4967)

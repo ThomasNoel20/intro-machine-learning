@@ -74,7 +74,7 @@ def main():
     train_tracks, train_static, train_labels, _, _ = load_data()
     true_labels = train_labels["label"]
 
-    print("=== Per-class accuracy (out-of-fold) ===")
+    print("Per-class accuracy (out-of-fold):")
     oof_by_approach = {}
     accuracy_table = {}
     for approach_name in APPROACH_NAMES:
@@ -90,7 +90,7 @@ def main():
     confusion = pd.crosstab(true_labels, lgbm_predictions, normalize="index")
     confusion = confusion.reindex(index=CLASSES, columns=CLASSES, fill_value=0)
     confusion = confusion.rename_axis(index="true", columns="predicted")
-    print("\n=== LightGBM confusion matrix (rows = true class, share of the row) ===")
+    print("\nLightGBM confusion matrix (rows = true class, share of the row):")
     print(confusion.round(3).to_string())
     print_most_confused_pairs(confusion)
 
@@ -98,15 +98,14 @@ def main():
     save_confusion_figure(confusion, figure_path)
     print(f"\nFigure saved: {figure_path}")
 
-    print("\n=== Average of RF and LightGBM probabilities ===")
+    print("\nAverage of RF and LightGBM probabilities:")
     average_probabilities = (oof_by_approach["features_rf"] + oof_by_approach["features_lgbm"]) / 2
     for name, probabilities in [("lgbm", oof_by_approach["features_lgbm"]),
                                 ("rf + lgbm", average_probabilities)]:
         scores = evaluate(probabilities, true_labels.loc[probabilities.index])
         print(f"  {name:10s} accuracy={scores['accuracy']:.4f}  brier={scores['brier']:.4f}")
 
-    print(f"\n=== LightGBM permutation importance (fold {IMPORTANCE_FOLD}, "
-          f"{IMPORTANCE_REPEATS} repeats) ===")
+    print(f"\nLightGBM permutation importance (fold {IMPORTANCE_FOLD}, {IMPORTANCE_REPEATS} repeats):")
     train_tracks = clean_tracks(train_tracks)
     X_train = build_features(train_tracks, train_static)
     y_train = true_labels.loc[X_train.index].to_numpy()

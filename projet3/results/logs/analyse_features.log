@@ -1,0 +1,69 @@
+Per-class accuracy (out-of-fold):
+              features_rf  features_extratrees  features_lgbm  n_tracks
+label                                                                  
+Cargo               0.741                0.703          0.807      3500
+Fishing             0.857                0.839          0.877      3388
+Passenger           0.710                0.688          0.752      3171
+Recreational        0.915                0.913          0.924      3500
+Service             0.748                0.732          0.759      3500
+Tanker              0.774                0.765          0.797      3500
+
+LightGBM confusion matrix (rows = true class, share of the row):
+predicted     Cargo  Fishing  Passenger  Recreational  Service  Tanker
+true                                                                  
+Cargo         0.807    0.007      0.028         0.007    0.024   0.127
+Fishing       0.005    0.877      0.010         0.049    0.054   0.005
+Passenger     0.062    0.019      0.752         0.024    0.127   0.016
+Recreational  0.001    0.025      0.008         0.924    0.042   0.001
+Service       0.042    0.047      0.065         0.071    0.759   0.015
+Tanker        0.181    0.001      0.008         0.001    0.012   0.797
+
+Most frequent confusions (true -> predicted, share of the true class):
+true       predicted   
+Tanker     Cargo           0.181
+Cargo      Tanker          0.127
+Passenger  Service         0.127
+Service    Recreational    0.071
+           Passenger       0.065
+Passenger  Cargo           0.062
+
+Figure saved: /mnt/c/Users/Thomas/Documents/Université/science_info/26-27/introduction_to_machine_learning/projet/repo/projet3/report/figures/confusion_features_lgbm.pdf
+
+Average of RF and LightGBM probabilities:
+  lgbm       accuracy=0.8201  brier=0.2671
+  rf + lgbm  accuracy=0.8200  brier=0.2628
+
+LightGBM permutation importance (fold 0, 5 repeats):
+clean_tracks: 0 duplicates removed, 4 spikes removed in 4 tracks, 4722 gaps > 15 min flagged
+Most useful features:
+                          accuracy_drop_mean  accuracy_drop_std
+length_width_ratio                    0.1122             0.0016
+hull_area                             0.0637             0.0024
+length                                0.0636             0.0052
+acceleration_std                      0.0193             0.0009
+width                                 0.0154             0.0034
+heading_missing_fraction              0.0110             0.0013
+sog_max                               0.0098             0.0020
+straightness                          0.0075             0.0027
+drift_max                             0.0072             0.0014
+lon_max                               0.0071             0.0018
+lat_min                               0.0069             0.0014
+lon_end                               0.0068             0.0007
+lat_end                               0.0061             0.0011
+lat_max                               0.0056             0.0010
+cruise_sog_std                        0.0052             0.0015
+
+Least useful features:
+                                 accuracy_drop_mean  accuracy_drop_std
+duration_min                                 0.0001             0.0009
+fraction_stopped                             0.0001             0.0007
+lat_mean                                     0.0001             0.0007
+turn_rate_max                                0.0001             0.0016
+dimensions_missing                           0.0000             0.0000
+n_gaps                                      -0.0000             0.0002
+sog_std                                     -0.0002             0.0008
+sog_mean                                    -0.0002             0.0009
+n_points                                    -0.0004             0.0001
+turn_rate_change_between_halves             -0.0008             0.0013
+
+Importance saved: /mnt/c/Users/Thomas/Documents/Université/science_info/26-27/introduction_to_machine_learning/projet/repo/projet3/results/feature_importance_lgbm.csv

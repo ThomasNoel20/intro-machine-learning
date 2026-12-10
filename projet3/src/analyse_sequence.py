@@ -1,4 +1,4 @@
-# Error analysis for approach 3: learning curves and out-of-fold confusion matrix.
+# Error analysis for approach 2: learning curves and out-of-fold confusion matrix.
 # Run from projet3/ after src.approach_sequence: python -m src.analyse_sequence
 import json
 
@@ -34,7 +34,7 @@ def plot_diagnostics(histories, y, oof, params, seed):
     figure.text(0.5, 0.025, text + f"\nAdam   |   seed={seed}", ha="center",
                 fontsize=9, bbox=dict(facecolor="whitesmoke", edgecolor="lightgray", pad=6))
     figure.tight_layout(rect=(0, 0.19, 1, 1))
-    figure.savefig(FIGURES_DIR / "learning_curves_sequence_cnn.png", dpi=180)
+    figure.savefig(FIGURES_DIR / "learning_curves_sequence_cnn.pdf", dpi=180)
     plt.close(figure)
 
     figure, axis = plt.subplots(figsize=(7.5, 6))
@@ -45,7 +45,7 @@ def plot_diagnostics(histories, y, oof, params, seed):
     axis.set(title="1D-CNN - Out-of-fold confusion matrix",
              xlabel="Predicted class", ylabel="True class")
     figure.tight_layout()
-    figure.savefig(FIGURES_DIR / "confusion_sequence_cnn.png", dpi=180)
+    figure.savefig(FIGURES_DIR / "confusion_sequence_cnn.pdf", dpi=180)
     plt.close(figure)
     print(f"Figures saved: {FIGURES_DIR}")
 

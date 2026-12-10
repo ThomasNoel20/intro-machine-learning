@@ -1,0 +1,11 @@
+date,approach,description,cv_accuracy_mean,cv_accuracy_std,cv_brier_mean,cv_brier_std
+2026-12-07 20:04,point3_knn_k10,centered resampled lat/lon/sog (20 pts) + rich static features using point3_knn_k10,0.5847,0.0072,0.5482,0.0128
+2026-12-07 20:04,point3_knn_k15,centered resampled lat/lon/sog (20 pts) + rich static features using point3_knn_k15,0.5816,0.0068,0.545,0.0119
+2026-12-07 20:04,point3_knn_k30,centered resampled lat/lon/sog (20 pts) + rich static features using point3_knn_k30,0.5709,0.0072,0.5515,0.0108
+2026-12-07 20:08,point3_svm_rbf_c01,centered resampled lat/lon/sog (20 pts) + rich static features using point3_svm_rbf_c01,0.575,0.012,0.546,0.0119
+2026-12-07 20:12,point3_svm_rbf_c1,centered resampled lat/lon/sog (20 pts) + rich static features using point3_svm_rbf_c1,0.6292,0.0129,0.4887,0.0141
+2026-12-07 20:15,point3_svm_rbf_c2,centered resampled lat/lon/sog (20 pts) + rich static features using point3_svm_rbf_c2,0.641,0.0124,0.4774,0.0126
+2026-12-07 20:19,point3_svm_rbf_c5,centered resampled lat/lon/sog (20 pts) + rich static features using point3_svm_rbf_c5,0.6486,0.0126,0.4674,0.0118
+2026-12-07 20:22,point3_svm_rbf_c10,centered resampled lat/lon/sog (20 pts) + rich static features using point3_svm_rbf_c10,0.6542,0.0108,0.4629,0.012
+2026-12-07 20:23,point3_logreg,centered resampled lat/lon/sog (20 pts) + rich static features using point3_logreg,0.5714,0.0164,0.5491,0.0093
+2026-12-07 20:25,point3_mlp,centered resampled lat/lon/sog (20 pts) + rich static features using point3_mlp,0.6641,0.0057,0.5176,0.0106

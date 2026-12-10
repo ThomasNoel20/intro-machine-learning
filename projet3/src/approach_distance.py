@@ -18,6 +18,7 @@ import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
@@ -206,7 +207,25 @@ def weight_columns(X, weights):
 # Models
 # ----------------------------------------------------------------------------
 
-def make_models(weights):
+class VesselGroupedKFold:
+    # Internal folds of the SVM calibration, grouped by vessel like the outer folds: otherwise
+    # the Platt scaling is fitted on tracks of vessels the SVM has already seen, and the
+    # probabilities are overconfident. Groups are read from the track_id index, kept by the
+    # pipeline with set_output(transform="pandas").
+    def __init__(self, vessel_of_track, n_splits=5):
+        self.vessel_of_track = vessel_of_track
+        self.n_splits = n_splits
+
+    def split(self, X, y, groups=None):
+        splitter = StratifiedGroupKFold(n_splits=self.n_splits, shuffle=True,
+                                        random_state=RANDOM_SEED)
+        return splitter.split(X, y, groups=self.vessel_of_track.loc[X.index].to_numpy())
+
+    def get_n_splits(self, X=None, y=None, groups=None):
+        return self.n_splits
+
+
+def make_models(weights, vessel_of_track):
     def distance_pipeline(model):
         # Impute -> standardise -> weight the blocks -> model
         return make_pipeline(SimpleImputer(strategy="median", keep_empty_features=True),
@@ -221,8 +240,9 @@ def make_models(weights):
     for C, label in [(10.0, "c10")]:  # grid C in {1, 5, 10, 30} already run, plateau from C=5
         # Platt scaling on 5 internal folds (what SVC(probability=True) did, deprecated in sklearn 1.9)
         models[f"svm_rbf_{label}"] = distance_pipeline(
-            CalibratedClassifierCV(SVC(kernel="rbf", C=C, gamma="scale"),
-                                   method="sigmoid", cv=5, ensemble=False))
+            CalibratedClassifierCV(SVC(kernel="rbf", C=C, gamma="scale"), method="sigmoid",
+                                   cv=VesselGroupedKFold(vessel_of_track), ensemble=False)
+        ).set_output(transform="pandas")
     models["logreg"] = distance_pipeline(LogisticRegression(max_iter=2000, C=1.0))
     # Not a distance method: kept as a non-linear reference on the same representation
     models["mlp"] = distance_pipeline(
@@ -258,7 +278,7 @@ def main():
     print(f"\nFeatures: train {X_train.shape}, test {X_test.shape}")
     print("Columns per block:", pd.Series(block_of_column).value_counts().to_dict())
 
-    models = make_models(column_weights(X_train.columns, block_of_column))
+    models = make_models(column_weights(X_train.columns, block_of_column), train_labels["vessel_id"])
     model_names = args.models or list(models)
     unknown_models = set(model_names) - set(models)
     if unknown_models:
@@ -268,7 +288,7 @@ def main():
     test_probabilities_by_model = {}
     for model_name in model_names:
         approach_name = f"{APPROACH_PREFIX}_{model_name}"
-        print(f"\n=== {approach_name} ===")
+        print(f"\n{approach_name}")
         oof_probabilities, test_probabilities, fold_metrics = cross_validate_probabilities(
             models[model_name], X_train, y_train, folds, X_test)
 

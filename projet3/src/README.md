@@ -16,7 +16,7 @@ Placer les CSV de `data.zip` dans `Data/`. Toutes les commandes se lancent depui
 | `static_features(static)` | `length`, `width`, `length_width_ratio`, `hull_area`, `dimensions_missing` |
 | `load_folds(index)` | Folds communs (5 folds, groupés par navire, stratifiés par classe) |
 | `evaluate(probas, y)` | Précision + Brier (définitions de l'énoncé) |
-| `cross_validate_probabilities(model, X, y, folds, X_test)` | CV + réentraînement complet pour tout modèle sklearn |
+| `cross_validate_probabilities(model, X, y, folds, X_test, sample_weight=None)` | CV + réentraînement complet pour tout modèle sklearn (poids optionnels par track) |
 | `save_predictions(nom, oof, test)` | Sauve `results/oof_<nom>.csv` et `results/test_<nom>.csv` (format vérifié) |
 | `log_experiment(nom, description, fold_metrics)` | Ajoute une ligne à `results/experiments.csv` |
 | `write_submission(test, estimated_accuracy, filename)` | Écrit `submissions/<filename>` au format Gradescope |

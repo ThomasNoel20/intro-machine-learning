@@ -1,0 +1,40 @@
+clean_tracks: 0 duplicates removed, 4 spikes removed in 4 tracks, 4722 gaps > 15 min flagged
+clean_tracks: 0 duplicates removed, 1 spikes removed in 1 tracks, 2123 gaps > 15 min flagged
+
+Features: train (20559, 52), test (8811, 52)
+Most missing features:
+drift_max                          0.274
+drift_mean                         0.274
+turn_rate_change_between_halves    0.189
+cruise_sog_std                     0.183
+cruise_sog_median                  0.151
+
+features_rf
+  fold 0: accuracy=0.7843  brier=0.3082
+  fold 1: accuracy=0.7988  brier=0.2983
+  fold 2: accuracy=0.7763  brier=0.3253
+  fold 3: accuracy=0.7977  brier=0.3073
+  fold 4: accuracy=0.8016  brier=0.2963
+  CV: accuracy=0.7917 ± 0.0109  brier=0.3071 ± 0.0115
+Predictions saved: results/oof_features_rf.csv, results/test_features_rf.csv
+
+features_extratrees
+  fold 0: accuracy=0.7848  brier=0.3291
+  fold 1: accuracy=0.7803  brier=0.3252
+  fold 2: accuracy=0.7485  brier=0.3615
+  fold 3: accuracy=0.7750  brier=0.3378
+  fold 4: accuracy=0.7836  brier=0.3297
+  CV: accuracy=0.7745 ± 0.0150  brier=0.3367 ± 0.0146
+Predictions saved: results/oof_features_extratrees.csv, results/test_features_extratrees.csv
+
+features_lgbm
+  fold 0: accuracy=0.8154  brier=0.2784
+  fold 1: accuracy=0.8205  brier=0.2621
+  fold 2: accuracy=0.8054  brier=0.2881
+  fold 3: accuracy=0.8281  brier=0.2582
+  fold 4: accuracy=0.8312  brier=0.2485
+  CV: accuracy=0.8201 ± 0.0103  brier=0.2671 ± 0.0160
+Predictions saved: results/oof_features_lgbm.csv, results/test_features_lgbm.csv
+
+Best model: lgbm (CV accuracy 0.8201)
+Submission written: /mnt/c/Users/Thomas/Documents/Université/science_info/26-27/introduction_to_machine_learning/projet/repo/projet3/submissions/2026-12-10_features_lgbm.csv (8811 tracks, estimated accuracy 0.8201)

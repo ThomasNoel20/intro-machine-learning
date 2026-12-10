@@ -1,0 +1,16 @@
+clean_tracks: 0 duplicates removed, 4 spikes removed in 4 tracks, 4722 gaps > 15 min flagged
+clean_tracks: 0 duplicates removed, 1 spikes removed in 1 tracks, 2123 gaps > 15 min flagged
+
+Features: train (20559, 79), test (8811, 79)
+Columns per block: {'shape': 40, 'speed': 20, 'summary': 12, 'static': 5, 'geography': 2}
+
+distance_svm_rbf_c10
+  fold 0: accuracy=0.7269  brier=0.4358
+  fold 1: accuracy=0.7268  brier=0.4310
+  fold 2: accuracy=0.7036  brier=0.4553
+  fold 3: accuracy=0.7354  brier=0.4237
+  fold 4: accuracy=0.7169  brier=0.4426
+  CV: accuracy=0.7219 ± 0.0122  brier=0.4377 ± 0.0120
+Predictions saved: results/oof_distance_svm_rbf_c10.csv, results/test_distance_svm_rbf_c10.csv
+
+Best model: svm_rbf_c10 (CV accuracy 0.7219)

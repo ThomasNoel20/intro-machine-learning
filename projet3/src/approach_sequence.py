@@ -1,4 +1,5 @@
-# Approach 3: sequential features per position + 1D-CNN (PyTorch).
+# Approach 2: per-position sequences + 1D-CNN (PyTorch).
+# Run from projet3/: python -m src.approach_sequence [--epochs N]
 import argparse
 import json
 
@@ -247,7 +248,7 @@ def main():
         raise ValueError("A vessel appears in multiple folds")
 
     approach_name = "sequence_cnn"
-    print(f"\n=== {approach_name} ===")
+    print(f"\n{approach_name}")
     oof, fold_metrics, histories = cross_validate(train_data, y, labels, folds, args.epochs)
     accuracy = fold_metrics["accuracy"].mean()
     print(f"  CV: accuracy={accuracy:.4f}  brier={fold_metrics['brier'].mean():.4f}")
@@ -257,15 +258,14 @@ def main():
     oof_probabilities = pd.DataFrame(oof, index=ids, columns=PROBABILITY_COLUMNS)
     test_probabilities = pd.DataFrame(test, index=test_static.index, columns=PROBABILITY_COLUMNS)
     save_predictions(approach_name, oof_probabilities, test_probabilities)
-    # Store the losses and actual settings for analyse_sequence.py.
-    history = {"params": {**CNN_PARAMS, "epochs": args.epochs},
-               "seed": RANDOM_SEED, "histories": histories.tolist()}
+    params = {**CNN_PARAMS, "epochs": args.epochs}
+    # Losses and actual settings, read by analyse_sequence.py
+    history = {"params": params, "seed": RANDOM_SEED, "histories": histories.tolist()}
     with (RESULTS_DIR / "history_sequence_cnn.json").open("w") as file:
         json.dump(history, file, indent=2)
 
-    params = {**CNN_PARAMS, "epochs": args.epochs}
-    params_str = "_".join(f"{key}={value}".replace(" ", "") for key, value in params.items())
-    log_experiment(approach_name, f"1D-CNN, {params_str}",fold_metrics)
+    params_description = "_".join(f"{key}={value}".replace(" ", "") for key, value in params.items())
+    log_experiment(approach_name, f"1D-CNN, {params_description}", fold_metrics)
 
     today = pd.Timestamp.now().strftime("%Y-%m-%d")
     write_submission(test_probabilities, accuracy, filename=f"{today}_{approach_name}.csv")

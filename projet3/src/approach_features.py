@@ -21,6 +21,11 @@ STRONG_ACCELERATION_KN_PER_MIN = 0.5
 KM_PER_DEGREE_LAT = 110.57
 KM_PER_DEGREE_LON_AT_EQUATOR = 111.32
 
+# Exponent a of the track weights n_tracks_of_vessel ** -a: 0.5 = vessels weigh sqrt(n_tracks),
+# 1 = every vessel weighs the same. The learning curve shows the model is limited by the number
+# of distinct vessels, and vessels with many near-identical tracks (ferries) dominate otherwise.
+VESSEL_WEIGHT_EXPONENTS = {"lgbm_vessel_sqrt": 0.5, "lgbm_vessel_inverse": 1.0}
+
 LGBM_PARAMS = {
     "n_estimators": 800,
     "learning_rate": 0.02,
@@ -227,6 +232,13 @@ def build_features(tracks, static):
 # Models
 # ----------------------------------------------------------------------------
 
+def vessel_weights(vessel_of_track, exponent):
+    n_tracks_of_vessel = vessel_of_track.map(vessel_of_track.value_counts())
+    weights = n_tracks_of_vessel ** -exponent
+    # Mean 1: same total weight as unweighted training, so LGBM_PARAMS keep their meaning
+    return (weights / weights.mean()).to_numpy()
+
+
 def make_models():
     random_forest = RandomForestClassifier(n_estimators=500, min_samples_leaf=2,
                                            n_jobs=-1, random_state=RANDOM_SEED)
@@ -238,6 +250,7 @@ def make_models():
         "rf": make_pipeline(SimpleImputer(strategy="median", add_indicator=True), random_forest),
         "extratrees": make_pipeline(SimpleImputer(strategy="median", add_indicator=True), extra_trees),
         "lgbm": lightgbm,
+        **{name: LGBMClassifier(**LGBM_PARAMS) for name in VESSEL_WEIGHT_EXPONENTS},
     }
 
 
@@ -256,6 +269,7 @@ def main():
     X_train = build_features(train_tracks, train_static)
     X_test = build_features(test_tracks, test_static)
     y_train = train_labels.loc[X_train.index, "label"].to_numpy()
+    vessel_of_track = train_labels.loc[X_train.index, "vessel_id"]
     folds = load_folds(X_train.index)
 
     n_features = X_train.shape[1]
@@ -268,9 +282,12 @@ def main():
     test_probabilities_by_model = {}
     for model_name in args.models:
         approach_name = f"features_{model_name}"
-        print(f"\n=== {approach_name} ===")
+        print(f"\n{approach_name}")
+        sample_weight = None
+        if model_name in VESSEL_WEIGHT_EXPONENTS:
+            sample_weight = vessel_weights(vessel_of_track, VESSEL_WEIGHT_EXPONENTS[model_name])
         oof_probabilities, test_probabilities, fold_metrics = cross_validate_probabilities(
-            models[model_name], X_train, y_train, folds, X_test)
+            models[model_name], X_train, y_train, folds, X_test, sample_weight=sample_weight)
 
         save_predictions(approach_name, oof_probabilities, test_probabilities)
         log_experiment(approach_name, f"{n_features} hand-crafted features, {model_name}", fold_metrics)

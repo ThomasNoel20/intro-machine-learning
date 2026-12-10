@@ -1,18 +1,14 @@
-"""
-Baseline du starter (vitesse moyenne + longueur, 1-NN) réécrite avec le socle commun.
-Sert d'exemple d'utilisation de src/common.py et de test du contrat de bout en bout.
-
-Usage :
-    python -m baseline.baseline_common
-"""
+# Starter baseline (mean speed + length, 1-NN) rewritten on top of src/common.py.
+# End-to-end check of the shared contract.
+# Run from projet3/: python -m baseline.baseline_common
 import pandas as pd
 from sklearn.impute import SimpleImputer
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.common import (load_data, load_folds, cross_validate_probabilities,
-                        save_predictions, log_experiment, write_submission)
+from src.common import (cross_validate_probabilities, load_data, load_folds, log_experiment,
+                        save_predictions, write_submission)
 
 APPROACH_NAME = "baseline_1nn"
 
@@ -23,7 +19,7 @@ def compute_features(tracks, static):
     return features.join(static[["length"]])
 
 
-if __name__ == "__main__":
+def main():
     train_tracks, train_static, train_labels, test_tracks, test_static = load_data()
 
     X_train = compute_features(train_tracks, train_static)
@@ -39,5 +35,9 @@ if __name__ == "__main__":
 
     save_predictions(APPROACH_NAME, oof_probabilities, test_probabilities)
     log_experiment(APPROACH_NAME, "starter: sog_mean + length, 1-NN", fold_metrics)
-    write_submission(test_probabilities, estimated_accuracy=fold_metrics.accuracy.mean(),
+    write_submission(test_probabilities, estimated_accuracy=fold_metrics["accuracy"].mean(),
                      filename=f"{APPROACH_NAME}.csv")
+
+
+if __name__ == "__main__":
+    main()

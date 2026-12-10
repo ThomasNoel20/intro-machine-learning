@@ -1,0 +1,71 @@
+clean_tracks: 0 duplicates removed, 4 spikes removed in 4 tracks, 4722 gaps > 15 min flagged
+clean_tracks: 0 duplicates removed, 1 spikes removed in 1 tracks, 2123 gaps > 15 min flagged
+
+Features: train (20559, 79), test (8811, 79)
+Columns per block: {'shape': 40, 'speed': 20, 'summary': 12, 'static': 5, 'geography': 2}
+
+distance_knn_k10
+  fold 0: accuracy=0.6756  brier=0.4448
+  fold 1: accuracy=0.6753  brier=0.4410
+  fold 2: accuracy=0.6457  brier=0.4804
+  fold 3: accuracy=0.6858  brier=0.4347
+  fold 4: accuracy=0.6663  brier=0.4553
+  CV: accuracy=0.6697 ± 0.0151  brier=0.4512 ± 0.0179
+Predictions saved: results/oof_distance_knn_k10.csv, results/test_distance_knn_k10.csv
+
+distance_knn_k15
+  fold 0: accuracy=0.6761  brier=0.4434
+  fold 1: accuracy=0.6667  brier=0.4375
+  fold 2: accuracy=0.6435  brier=0.4741
+  fold 3: accuracy=0.6761  brier=0.4349
+  fold 4: accuracy=0.6569  brier=0.4564
+  CV: accuracy=0.6638 ± 0.0139  brier=0.4493 ± 0.0162
+Predictions saved: results/oof_distance_knn_k15.csv, results/test_distance_knn_k15.csv
+
+distance_knn_k30
+  fold 0: accuracy=0.6612  brier=0.4547
+  fold 1: accuracy=0.6590  brier=0.4457
+  fold 2: accuracy=0.6369  brier=0.4751
+  fold 3: accuracy=0.6700  brier=0.4465
+  fold 4: accuracy=0.6376  brier=0.4669
+  CV: accuracy=0.6530 ± 0.0149  brier=0.4578 ± 0.0129
+Predictions saved: results/oof_distance_knn_k30.csv, results/test_distance_knn_k30.csv
+
+distance_knn_k50
+  fold 0: accuracy=0.6464  brier=0.4690
+  fold 1: accuracy=0.6478  brier=0.4556
+  fold 2: accuracy=0.6279  brier=0.4837
+  fold 3: accuracy=0.6476  brier=0.4598
+  fold 4: accuracy=0.6233  brier=0.4780
+  CV: accuracy=0.6386 ± 0.0120  brier=0.4692 ± 0.0118
+Predictions saved: results/oof_distance_knn_k50.csv, results/test_distance_knn_k50.csv
+
+distance_svm_rbf_c10
+  fold 0: accuracy=0.7262  brier=0.4318
+  fold 1: accuracy=0.7278  brier=0.4267
+  fold 2: accuracy=0.7026  brier=0.4536
+  fold 3: accuracy=0.7357  brier=0.4174
+  fold 4: accuracy=0.7152  brier=0.4388
+  CV: accuracy=0.7215 ± 0.0128  brier=0.4337 ± 0.0136
+Predictions saved: results/oof_distance_svm_rbf_c10.csv, results/test_distance_svm_rbf_c10.csv
+
+distance_logreg
+  fold 0: accuracy=0.6187  brier=0.4950
+  fold 1: accuracy=0.6220  brier=0.4925
+  fold 2: accuracy=0.6017  brier=0.5178
+  fold 3: accuracy=0.6223  brier=0.4989
+  fold 4: accuracy=0.6272  brier=0.5053
+  CV: accuracy=0.6184 ± 0.0098  brier=0.5019 ± 0.0101
+Predictions saved: results/oof_distance_logreg.csv, results/test_distance_logreg.csv
+
+distance_mlp
+  fold 0: accuracy=0.7048  brier=0.4036
+  fold 1: accuracy=0.7280  brier=0.3873
+  fold 2: accuracy=0.7004  brier=0.4088
+  fold 3: accuracy=0.7361  brier=0.3692
+  fold 4: accuracy=0.7228  brier=0.3857
+  CV: accuracy=0.7184 ± 0.0153  brier=0.3909 ± 0.0158
+Predictions saved: results/oof_distance_mlp.csv, results/test_distance_mlp.csv
+
+Best model: svm_rbf_c10 (CV accuracy 0.7215)
+Submission written: /mnt/c/Users/Thomas/Documents/Université/science_info/26-27/introduction_to_machine_learning/projet/repo/projet3/submissions/2026-12-10_distance_svm_rbf_c10.csv (8811 tracks, estimated accuracy 0.7215)

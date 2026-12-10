@@ -32,7 +32,7 @@ def main():
 
     rows = []
     for setting_name, overrides in SETTINGS.items():
-        print(f"\n=== {setting_name}: {overrides} ===")
+        print(f"\n{setting_name}: {overrides}")
         params = {**LGBM_PARAMS, **overrides}
         model = LGBMClassifier(**params)
         _, _, fold_metrics = cross_validate_probabilities(model, X_train, y_train, folds)

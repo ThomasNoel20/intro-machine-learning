@@ -1,0 +1,33 @@
+clean_tracks: 0 duplicates removed, 4 spikes removed in 4 tracks, 4722 gaps > 15 min flagged
+  fold 0, 40% of the vessels (6363 tracks): accuracy=0.7597  brier=0.3884
+  fold 0, 60% of the vessels (9632 tracks): accuracy=0.7692  brier=0.3531
+  fold 0, 80% of the vessels (13166 tracks): accuracy=0.7967  brier=0.3018
+  fold 0, 100% of the vessels (16447 tracks): accuracy=0.8154  brier=0.2784
+  fold 1, 40% of the vessels (6475 tracks): accuracy=0.7954  brier=0.3294
+  fold 1, 60% of the vessels (9786 tracks): accuracy=0.8061  brier=0.2955
+  fold 1, 80% of the vessels (13048 tracks): accuracy=0.8144  brier=0.2749
+  fold 1, 100% of the vessels (16448 tracks): accuracy=0.8205  brier=0.2621
+  fold 2, 40% of the vessels (6535 tracks): accuracy=0.7862  brier=0.3472
+  fold 2, 60% of the vessels (9767 tracks): accuracy=0.8006  brier=0.3195
+  fold 2, 80% of the vessels (13070 tracks): accuracy=0.8020  brier=0.3009
+  fold 2, 100% of the vessels (16447 tracks): accuracy=0.8054  brier=0.2881
+  fold 3, 40% of the vessels (6655 tracks): accuracy=0.7782  brier=0.3579
+  fold 3, 60% of the vessels (9722 tracks): accuracy=0.7960  brier=0.3151
+  fold 3, 80% of the vessels (13010 tracks): accuracy=0.8193  brier=0.2762
+  fold 3, 100% of the vessels (16447 tracks): accuracy=0.8281  brier=0.2582
+  fold 4, 40% of the vessels (6736 tracks): accuracy=0.7901  brier=0.3436
+  fold 4, 60% of the vessels (9876 tracks): accuracy=0.8115  brier=0.2996
+  fold 4, 80% of the vessels (13259 tracks): accuracy=0.8247  brier=0.2647
+  fold 4, 100% of the vessels (16447 tracks): accuracy=0.8312  brier=0.2485
+
+Learning curve (mean over folds):
+          accuracy_mean  accuracy_std  brier_mean  n_tracks
+fraction                                                   
+0.4              0.7819        0.0139      0.3533    6552.8
+0.6              0.7967        0.0164      0.3166    9756.6
+0.8              0.8114        0.0117      0.2837   13110.6
+1.0              0.8201        0.0103      0.2671   16447.2
+
+Gain per doubling of the vessels: +0.0294
+Extrapolated accuracy with all training vessels: 0.8295 (CV at 100% of a fold: 0.8201)
+Figure saved: /mnt/c/Users/Thomas/Documents/Université/science_info/26-27/introduction_to_machine_learning/projet/repo/projet3/report/figures/learning_curve_lgbm.pdf

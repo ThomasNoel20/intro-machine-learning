@@ -132,7 +132,8 @@ def make_folds(train_labels, n_folds=N_FOLDS, random_seed=RANDOM_SEED, path=FOLD
     fold_of_track = pd.Series(-1, index=train_labels.index, name="fold")
     for fold_index, (_, validation_positions) in enumerate(splits):
         fold_of_track.iloc[validation_positions] = fold_index
-    assert (fold_of_track >= 0).all(), "some tracks have no fold"
+    if (fold_of_track < 0).any():
+        raise ValueError("some tracks have no fold")
 
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     fold_of_track.to_frame().to_csv(path)
@@ -191,7 +192,15 @@ def _probabilities_in_class_order(fitted_model, X):
     return ordered_probabilities
 
 
-def cross_validate_probabilities(model, X_train, y_train, folds, X_test=None, verbose=True):
+def _weight_params(sample_weight, rows):
+    # No argument at all when unweighted: Pipeline and kNN reject sample_weight=None
+    if sample_weight is None:
+        return {}
+    return {"sample_weight": np.asarray(sample_weight)[rows]}
+
+
+def cross_validate_probabilities(model, X_train, y_train, folds, X_test=None, verbose=True,
+                                 sample_weight=None):
     y_train = np.asarray(y_train)
     fold_values = np.asarray(folds)
     oof_array = np.zeros((len(X_train), len(CLASSES)))
@@ -199,7 +208,8 @@ def cross_validate_probabilities(model, X_train, y_train, folds, X_test=None, ve
     for fold_index in sorted(np.unique(fold_values)):
         is_validation = fold_values == fold_index
         fold_model = clone(model)
-        fold_model.fit(X_train[~is_validation], y_train[~is_validation])
+        fold_model.fit(X_train[~is_validation], y_train[~is_validation],
+                       **_weight_params(sample_weight, ~is_validation))
         oof_array[is_validation] = _probabilities_in_class_order(fold_model, X_train[is_validation])
 
         if verbose:
@@ -219,7 +229,8 @@ def cross_validate_probabilities(model, X_train, y_train, folds, X_test=None, ve
     if X_test is None:
         return oof_probabilities, None, fold_metrics
 
-    final_model = clone(model).fit(X_train, y_train)
+    final_model = clone(model).fit(X_train, y_train,
+                                   **_weight_params(sample_weight, slice(None)))
     test_array = _probabilities_in_class_order(final_model, X_test)
     test_probabilities = pd.DataFrame(test_array, index=X_test.index, columns=PROBABILITY_COLUMNS)
     return oof_probabilities, test_probabilities, fold_metrics
@@ -320,5 +331,6 @@ if __name__ == "__main__":
     print(summary)
 
     vessels_per_fold = folds.groupby(train_labels["vessel_id"]).nunique()
-    assert (vessels_per_fold == 1).all(), "a vessel appears in several folds"
+    if (vessels_per_fold > 1).any():
+        raise ValueError("a vessel appears in several folds")
     print("\nOK: each vessel is in a single fold.")
